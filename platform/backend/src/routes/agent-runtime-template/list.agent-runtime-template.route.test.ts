@@ -49,4 +49,39 @@ describe("GET /api/agent-runtime-templates", () => {
       "runtimeTemplateSettings",
     );
   });
+
+  test("lists a team-limited runtime only to that team's members and to runtime managers", async ({
+    makeTeam,
+    makeTeamMember,
+  }) => {
+    const team = await makeTeam(ctx.organizationId, ctx.admin.id);
+    await makeTeamMember(team.id, ctx.member.id);
+    const open = makeTemplate({ name: "Open workspace" });
+    const limited = makeTemplate({
+      name: "Beta workspace",
+      teamIds: [team.id],
+    });
+    await AgentRuntimeTemplateModel.saveSettings({
+      organizationId: ctx.organizationId,
+      settings: { revision: 0, templates: [open, limited] },
+      popularAgentOverrides: null,
+    });
+    const listedFor = async (caller: typeof ctx.caller) => {
+      ctx.caller = caller;
+      const response = await ctx.app.inject({
+        url: "/api/agent-runtime-templates",
+      });
+      expect(response.statusCode, response.body).toBe(200);
+      return response.json().map((item: { name: string }) => item.name);
+    };
+    expect(await listedFor(ctx.viewer)).toEqual(["Open workspace"]);
+    expect(await listedFor(ctx.member)).toEqual([
+      "Open workspace",
+      "Beta workspace",
+    ]);
+    expect(await listedFor(ctx.admin)).toEqual([
+      "Open workspace",
+      "Beta workspace",
+    ]);
+  });
 });

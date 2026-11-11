@@ -24,6 +24,21 @@ export function useRuntimeTemplateCatalog() {
   });
 }
 
+/** The built-in runtimes whose team limit lets the current user choose them. */
+export function useOfferedBuiltInRuntimes() {
+  return useQuery({
+    queryKey: [...catalogKey, "built-ins"],
+    queryFn: async () => {
+      const { data, error } =
+        await archestraApiSdk.listOfferedBuiltInAgentRuntimes();
+      throwOnApiError(error, { toastOnError: false });
+      return data ?? [];
+    },
+    refetchOnMount: "always",
+    staleTime: 0,
+  });
+}
+
 export function useRuntimeTemplateSettings(enabled: boolean) {
   return useQuery({
     queryKey: settingsKey,

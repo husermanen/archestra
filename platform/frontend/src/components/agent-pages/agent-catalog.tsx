@@ -33,6 +33,7 @@ import { QueryLoadError } from "@/components/query-load-error";
 import { Skeleton } from "@/components/ui/skeleton";
 import { runtimeTemplatePosition } from "@/lib/agent-runtime-template-order";
 import {
+  useOfferedBuiltInRuntimes,
   useResolveRuntimeTemplate,
   useRuntimeTemplateCatalog,
 } from "@/lib/agent-runtime-templates.query";
@@ -163,16 +164,23 @@ export function useAvailableAgentCatalogTemplates() {
   } = useOrganization(true, { fresh: true });
   const catalog = getAgentCatalogTemplates(images, appName);
   const custom = useRuntimeTemplateCatalog();
+  // A built-in runtime limited to teams is offered only to their members.
+  const offered = useOfferedBuiltInRuntimes();
   const builtIns = orderedPopularAgentIds(
     organization?.popularAgentOverrides ?? null,
     AGENT_CATALOG_IDS,
-  ).flatMap((id) => catalog.filter((item) => item.id === id));
+  )
+    .filter((id) => offered.data?.includes(id))
+    .flatMap((id) => catalog.filter((item) => item.id === id));
   const templates =
     organization &&
+    offered.data &&
     !isError &&
     !custom.isError &&
+    !offered.isError &&
     !isFetching &&
-    !custom.isFetching
+    !custom.isFetching &&
+    !offered.isFetching
       ? [
           ...builtIns,
           ...(custom.data ?? [])
@@ -209,14 +217,17 @@ export function useAvailableAgentCatalogTemplates() {
   const isLoading =
     isFetching ||
     custom.isFetching ||
+    offered.isFetching ||
     (!organization && !isError) ||
-    custom.isPending;
+    custom.isPending ||
+    offered.isPending;
   return {
     templates,
-    isError: isError || custom.isError,
-    isFetching: isFetching || custom.isFetching,
+    isError: isError || custom.isError || offered.isError,
+    isFetching: isFetching || custom.isFetching || offered.isFetching,
     isLoading,
-    refetch: () => Promise.all([refetch(), custom.refetch()]),
+    refetch: () =>
+      Promise.all([refetch(), custom.refetch(), offered.refetch()]),
   };
 }
 

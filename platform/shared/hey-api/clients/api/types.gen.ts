@@ -26888,11 +26888,96 @@ export type ListAgentRuntimeTemplatesResponses = {
         icon: string | null;
         hidden: boolean;
         position: number;
+        teamIds?: Array<string>;
         image: string;
     }>;
 };
 
 export type ListAgentRuntimeTemplatesResponse = ListAgentRuntimeTemplatesResponses[keyof ListAgentRuntimeTemplatesResponses];
+
+export type ListOfferedBuiltInAgentRuntimesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/agent-runtime-templates/built-ins';
+};
+
+export type ListOfferedBuiltInAgentRuntimesErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            message: string;
+            type: 'api_validation_error';
+            internal_code?: string;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            message: string;
+            type: 'api_authentication_error';
+            internal_code?: string;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            message: string;
+            type: 'api_authorization_error';
+            internal_code?: string;
+            details?: {
+                [key: string]: unknown;
+            };
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            message: string;
+            type: 'api_not_found_error';
+            internal_code?: string;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            message: string;
+            type: 'api_conflict_error';
+            internal_code?: string;
+        };
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        error: {
+            message: string;
+            type: 'api_internal_server_error';
+            internal_code?: string;
+        };
+    };
+};
+
+export type ListOfferedBuiltInAgentRuntimesError = ListOfferedBuiltInAgentRuntimesErrors[keyof ListOfferedBuiltInAgentRuntimesErrors];
+
+export type ListOfferedBuiltInAgentRuntimesResponses = {
+    /**
+     * Default Response
+     */
+    200: Array<'claude-code' | 'codex' | 'opencode' | 'hermes' | 'openclaw' | 'grok' | 'kimi' | 'copilot'>;
+};
+
+export type ListOfferedBuiltInAgentRuntimesResponse = ListOfferedBuiltInAgentRuntimesResponses[keyof ListOfferedBuiltInAgentRuntimesResponses];
 
 export type GetRuntimeTemplateSettingsData = {
     body?: never;
@@ -26982,6 +27067,7 @@ export type GetRuntimeTemplateSettingsResponses = {
             icon: string | null;
             hidden: boolean;
             position: number;
+            teamIds?: Array<string>;
             runtime: {
                 image: string;
                 command: Array<string> | null;
@@ -27018,34 +27104,42 @@ export type GetRuntimeTemplateSettingsResponses = {
             'claude-code'?: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
             codex?: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
             opencode?: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
             hermes?: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
             openclaw?: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
             grok?: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
             kimi?: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
             copilot?: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
         } | null;
     };
@@ -27063,6 +27157,7 @@ export type SaveRuntimeTemplateSettingsData = {
             icon: string | null;
             hidden: boolean;
             position: number;
+            teamIds?: Array<string>;
             runtime: {
                 image: string;
                 command: Array<string> | null;
@@ -27099,34 +27194,42 @@ export type SaveRuntimeTemplateSettingsData = {
             'claude-code'?: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
             codex?: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
             opencode?: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
             hermes?: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
             openclaw?: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
             grok?: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
             kimi?: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
             copilot?: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
         } | null;
     };
@@ -27216,6 +27319,7 @@ export type SaveRuntimeTemplateSettingsResponses = {
             icon: string | null;
             hidden: boolean;
             position: number;
+            teamIds?: Array<string>;
             runtime: {
                 image: string;
                 command: Array<string> | null;
@@ -27252,34 +27356,42 @@ export type SaveRuntimeTemplateSettingsResponses = {
             'claude-code'?: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
             codex?: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
             opencode?: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
             hermes?: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
             openclaw?: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
             grok?: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
             kimi?: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
             copilot?: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
         } | null;
     };
@@ -27375,6 +27487,7 @@ export type GetAgentRuntimeTemplateResponses = {
         icon: string | null;
         hidden: boolean;
         position: number;
+        teamIds?: Array<string>;
         runtime: {
             image: string;
             command: Array<string> | null;
@@ -43488,6 +43601,7 @@ export type GetBootstrapResponses = {
                 [key: string]: {
                     hidden?: boolean;
                     position?: number;
+                    teamIds?: Array<string>;
                 };
             } | null;
             defaultEnvironmentName: string | null;
@@ -126085,6 +126199,7 @@ export type GetOrganizationResponses = {
             [key: string]: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
         } | null;
         defaultEnvironmentName: string | null;
@@ -126553,6 +126668,7 @@ export type UpdateAppearanceSettingsResponses = {
             [key: string]: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
         } | null;
         defaultEnvironmentName: string | null;
@@ -126789,6 +126905,7 @@ export type UpdateSecuritySettingsResponses = {
             [key: string]: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
         } | null;
         defaultEnvironmentName: string | null;
@@ -127021,6 +127138,7 @@ export type UpdateMcpSettingsResponses = {
             [key: string]: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
         } | null;
         defaultEnvironmentName: string | null;
@@ -127252,6 +127370,7 @@ export type UpdateSkillsSettingsResponses = {
             [key: string]: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
         } | null;
         defaultEnvironmentName: string | null;
@@ -127710,6 +127829,7 @@ export type UpdateAgentSettingsResponses = {
             [key: string]: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
         } | null;
         defaultEnvironmentName: string | null;
@@ -127964,6 +128084,7 @@ export type UpdateConnectionSettingsResponses = {
             [key: string]: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
         } | null;
         defaultEnvironmentName: string | null;
@@ -127995,34 +128116,42 @@ export type UpdateIntegrationSettingsData = {
             'claude-code'?: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
             codex?: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
             opencode?: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
             hermes?: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
             openclaw?: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
             grok?: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
             kimi?: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
             copilot?: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
         } | null;
         modelProviderOverrides?: {
@@ -128252,6 +128381,7 @@ export type UpdateIntegrationSettingsResponses = {
             [key: string]: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
         } | null;
         defaultEnvironmentName: string | null;
@@ -128493,6 +128623,7 @@ export type UpdateDefaultEnvironmentResponses = {
             [key: string]: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
         } | null;
         defaultEnvironmentName: string | null;
@@ -128729,6 +128860,7 @@ export type UpdateAuthSettingsResponses = {
             [key: string]: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
         } | null;
         defaultEnvironmentName: string | null;
@@ -128967,6 +129099,7 @@ export type UpdateKnowledgeSettingsResponses = {
             [key: string]: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
         } | null;
         defaultEnvironmentName: string | null;
@@ -129195,6 +129328,7 @@ export type DropEmbeddingConfigResponses = {
             [key: string]: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
         } | null;
         defaultEnvironmentName: string | null;
@@ -129785,6 +129919,7 @@ export type CompleteOnboardingResponses = {
             [key: string]: {
                 hidden?: boolean;
                 position?: number;
+                teamIds?: Array<string>;
             };
         } | null;
         defaultEnvironmentName: string | null;

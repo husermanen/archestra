@@ -31,9 +31,10 @@ import {
   MoreHorizontal,
   Pencil,
   Plus,
+  UsersRound,
   X,
 } from "lucide-react";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { AgentIcon } from "@/components/agent-icon";
 import {
@@ -50,6 +51,7 @@ import {
 } from "@/components/agent-runtime-fields";
 import { IdentityFields } from "@/components/identity-fields";
 import { QueryLoadError } from "@/components/query-load-error";
+import { SearchableMultiSelect } from "@/components/searchable-multi-select";
 import { SettingsSaveBar } from "@/components/settings/settings-block";
 import { Button } from "@/components/ui/button";
 import {
@@ -78,6 +80,12 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  RadioGroup,
+  RadioGroupItem,
+  radioCardClass,
+} from "@/components/ui/radio-group";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { UnstyledButton } from "@/components/ui/unstyled-button";
@@ -91,6 +99,7 @@ import {
 import { useHasPermissions } from "@/lib/auth/auth.query";
 import { useAppName } from "@/lib/hooks/use-app-name";
 import { useOrganization } from "@/lib/organization.query";
+import { type Team, useTeams } from "@/lib/teams/team.query";
 import { cn } from "@/lib/utils/tailwind";
 
 type SaveBody = archestraApiTypes.SaveRuntimeTemplateSettingsData["body"];
@@ -102,6 +111,8 @@ type Row = {
   icon: string | null;
   hidden: boolean;
   builtIn: boolean;
+  /** Empty when everyone who can configure runtimes is offered it. */
+  teamIds: string[];
 };
 
 export function RuntimeTemplateSection({
@@ -125,6 +136,12 @@ export function RuntimeTemplateSection({
   const builtIns = getAgentCatalogTemplates(images, appName);
   const [draft, setDraft] = useState<SaveBody | null>(null);
   const [editing, setEditing] = useState<RuntimeTemplate | "new" | null>(null);
+  const [choosingAccess, setChoosingAccess] = useState<Row | null>(null);
+  const teams = useTeams({
+    all: true,
+    includeRelations: false,
+    enabled: canUpdate === true,
+  });
   const saved: SaveBody = {
     revision: settings.data?.revision ?? 0,
     templates: settings.data?.templates ?? [],
@@ -152,14 +169,20 @@ export function RuntimeTemplateSection({
       icon: null,
       hidden: state.popularAgentOverrides?.[id]?.hidden ?? false,
       builtIn: true,
+      teamIds: state.popularAgentOverrides?.[id]?.teamIds ?? [],
     })),
     ...(settings.data
       ? state.templates.map((item) => ({
           ...item,
           image: item.runtime.image,
           builtIn: false,
+          teamIds: item.teamIds ?? [],
         }))
-      : (summaries.data ?? []).map((item) => ({ ...item, builtIn: false }))),
+      : (summaries.data ?? []).map((item) => ({
+          ...item,
+          builtIn: false,
+          teamIds: item.teamIds ?? [],
+        }))),
   ].sort((a, b) => position(a.id) - position(b.id));
   const visibleRows = rows.filter((row) => !row.hidden);
   const removedRows = rows.filter((row) => row.hidden);
@@ -201,6 +224,29 @@ export function RuntimeTemplateSection({
         visibleRows.findIndex((item) => item.id === over.id),
       );
   }
+  function setTeamIds(row: Row, teamIds: string[]) {
+    if (!editable) return;
+    const limit = teamIds.length ? teamIds : undefined;
+    setDraft(
+      row.builtIn
+        ? {
+            ...state,
+            popularAgentOverrides: {
+              ...state.popularAgentOverrides,
+              [row.id]: {
+                ...state.popularAgentOverrides?.[row.id as AgentCatalogId],
+                teamIds: limit,
+              },
+            },
+          }
+        : {
+            ...state,
+            templates: state.templates.map((item) =>
+              item.id === row.id ? { ...item, teamIds: limit } : item,
+            ),
+          },
+    );
+  }
   function setAvailable(row: Row, visible: boolean) {
     if (!editable) return;
     const next = row.builtIn
@@ -241,8 +287,9 @@ export function RuntimeTemplateSection({
           <p className="max-w-2xl text-sm text-muted-foreground">
             These runtimes appear as configuration templates when creating an
             agent. Drag to change their order, add custom runtimes, or remove
-            built-in and custom choices. Removed runtimes can be added back at
-            any time. Changes here don’t affect existing agents.
+            built-in and custom choices. Limit a runtime to some teams to try it
+            out before offering it to everyone. Removed runtimes can be added
+            back at any time. Changes here don’t affect existing agents.
           </p>
         </div>
         <DropdownMenu>
@@ -310,8 +357,10 @@ export function RuntimeTemplateSection({
                   <RuntimeTemplateRow
                     key={row.id}
                     row={row}
+                    teamNames={teamNames(row.teamIds, teams.data)}
                     disabled={!editable}
                     onMove={(direction) => move(index, index + direction)}
+                    onChooseAccess={() => setChoosingAccess(row)}
                     onRemove={() => setAvailable(row, false)}
                     onEdit={() =>
                       setEditing(
@@ -339,6 +388,17 @@ export function RuntimeTemplateSection({
         onSave={() => save.mutate(state, { onSuccess: () => setDraft(null) })}
         onCancel={() => setDraft(null)}
       />
+      {choosingAccess && (
+        <RuntimeAccessDialog
+          row={choosingAccess}
+          teams={teams.data ?? []}
+          onClose={() => setChoosingAccess(null)}
+          onSave={(teamIds) => {
+            setTeamIds(choosingAccess, teamIds);
+            setChoosingAccess(null);
+          }}
+        />
+      )}
       {editing !== null && (
         <RuntimeTemplateDialog
           key={editing === "new" ? "new" : editing.id}
@@ -376,14 +436,18 @@ export function RuntimeTemplateSection({
 
 function RuntimeTemplateRow({
   row,
+  teamNames,
   disabled,
   onMove,
+  onChooseAccess,
   onRemove,
   onEdit,
 }: {
   row: Row;
+  teamNames: string[];
   disabled: boolean;
   onMove: (direction: number) => void;
+  onChooseAccess: () => void;
   onRemove: () => void;
   onEdit: () => void;
 }) {
@@ -450,6 +514,15 @@ function RuntimeTemplateRow({
           >
             {row.image}
           </span>
+          {teamNames.length > 0 && (
+            <span
+              className="inline-flex max-w-full items-center gap-1 truncate"
+              title={`Only ${teamNames.join(", ")}`}
+            >
+              <UsersRound className="size-3 shrink-0" aria-hidden />
+              <span className="truncate">Only {teamNames.join(", ")}</span>
+            </span>
+          )}
         </div>
       </div>
       <DropdownMenu>
@@ -471,6 +544,10 @@ function RuntimeTemplateRow({
               Edit runtime
             </DropdownMenuItem>
           )}
+          <DropdownMenuItem onSelect={onChooseAccess}>
+            <UsersRound className="size-3.5" />
+            Choose who can use it
+          </DropdownMenuItem>
           <DropdownMenuItem onSelect={onRemove}>
             <X className="size-3.5" />
             Remove from list
@@ -645,6 +722,118 @@ function RuntimeTemplateDialog({
         </Form>
       </DialogContent>
     </Dialog>
+  );
+}
+
+function RuntimeAccessDialog({
+  row,
+  teams,
+  onClose,
+  onSave,
+}: {
+  row: Row;
+  teams: Team[];
+  onClose: () => void;
+  onSave: (teamIds: string[]) => void;
+}) {
+  const id = useId();
+  const [limited, setLimited] = useState(row.teamIds.length > 0);
+  const [teamIds, setTeamIds] = useState(row.teamIds);
+  return (
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Who can use {row.name}</DialogTitle>
+          <DialogDescription>
+            Limit a runtime to some teams while you try it out, then offer it to
+            everyone. People who manage Agent Runtimes can always choose it.
+            Agents already using it keep their settings.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogBody className="space-y-4">
+          <RadioGroup
+            aria-label="Who can use it"
+            value={limited ? "teams" : "everyone"}
+            onValueChange={(value) => setLimited(value === "teams")}
+            className="grid gap-2 sm:grid-cols-2"
+          >
+            {(
+              [
+                [
+                  "everyone",
+                  "Everyone",
+                  "Anyone who can configure Agent Runtimes.",
+                ],
+                ["teams", "Only some teams", "Members of the teams you pick."],
+              ] as const
+            ).map(([value, title, description]) => (
+              <Label
+                key={value}
+                htmlFor={`${id}-${value}`}
+                className={cn(
+                  "flex cursor-pointer items-start gap-2.5 rounded-[10px] p-3.5 font-normal",
+                  radioCardClass({
+                    checked: (limited ? "teams" : "everyone") === value,
+                  }),
+                )}
+              >
+                <RadioGroupItem
+                  id={`${id}-${value}`}
+                  value={value}
+                  className="mt-0.5"
+                />
+                <span className="space-y-0.5">
+                  <span className="block text-sm font-medium">{title}</span>
+                  <span className="block text-[13px] leading-[1.45] text-muted-foreground">
+                    {description}
+                  </span>
+                </span>
+              </Label>
+            ))}
+          </RadioGroup>
+          {limited && (
+            <SearchableMultiSelect
+              ariaLabel="Teams"
+              value={teamIds}
+              onValueChange={setTeamIds}
+              items={teams.map((team) => ({
+                value: team.id,
+                label: team.name,
+              }))}
+              placeholder="Pick teams"
+              searchPlaceholder="Search teams"
+              emptyMessage="No matching teams."
+              className="w-full"
+            />
+          )}
+        </DialogBody>
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button
+            type="button"
+            disabled={limited && teamIds.length === 0}
+            onClick={() => onSave(limited ? teamIds : [])}
+          >
+            Apply
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Names for a runtime's teams; a deleted team's id is shown as unknown. */
+function teamNames(teamIds: string[], teams: Team[] | undefined): string[] {
+  return teamIds.map(
+    (teamId) =>
+      teams?.find((team) => team.id === teamId)?.name ?? "Unknown team",
   );
 }
 

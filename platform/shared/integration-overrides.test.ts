@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import {
   allowedIntegrationIds,
+  canUseAgentRuntime,
   copilotEnterprisePlanLabel,
   integrationLabel,
   isCopilotPlanHidden,
@@ -211,6 +212,55 @@ describe("coding agent ordering", () => {
     expect(orderedPopularAgentIds(overrides, catalog)).toEqual(order);
     expect(overrides.hermes).toEqual({ position: 0 });
     expect(overrides.opencode).toEqual({ hidden: true });
+  });
+  it("keeps a runtime's team limit when it is reordered or restored", () => {
+    const teamIds = ["8c2a5a1e-61a4-4c41-9d05-2b8f1cb3c7a0"];
+    const overrides = withOrderedPopularAgentIds(
+      { codex: { hidden: true, teamIds } },
+      catalog,
+      ["codex"],
+    );
+    expect(overrides.codex).toEqual({ position: 0, teamIds });
+  });
+});
+
+describe("canUseAgentRuntime", () => {
+  const team = "8c2a5a1e-61a4-4c41-9d05-2b8f1cb3c7a0";
+  const other = "3f0d7d0b-7a26-4f0e-9a37-1f6c2a8a9b11";
+  it("offers a runtime with no team limit to everyone", () => {
+    for (const teamIds of [undefined, null, []])
+      expect(
+        canUseAgentRuntime({
+          teamIds,
+          userTeamIds: [],
+          managesRuntimes: false,
+        }),
+      ).toBe(true);
+  });
+  it("offers a limited runtime only to members of one of its teams", () => {
+    expect(
+      canUseAgentRuntime({
+        teamIds: [team],
+        userTeamIds: [other, team],
+        managesRuntimes: false,
+      }),
+    ).toBe(true);
+    expect(
+      canUseAgentRuntime({
+        teamIds: [team],
+        userTeamIds: [other],
+        managesRuntimes: false,
+      }),
+    ).toBe(false);
+  });
+  it("offers every runtime to people who manage the runtime list", () => {
+    expect(
+      canUseAgentRuntime({
+        teamIds: [team],
+        userTeamIds: [],
+        managesRuntimes: true,
+      }),
+    ).toBe(true);
   });
 });
 

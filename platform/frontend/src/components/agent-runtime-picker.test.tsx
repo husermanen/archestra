@@ -1,4 +1,8 @@
-import { archestraApiClient, getAgentCatalogImages } from "@archestra/shared";
+import {
+  AGENT_CATALOG_IDS,
+  archestraApiClient,
+  getAgentCatalogImages,
+} from "@archestra/shared";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -50,6 +54,10 @@ global.ResizeObserver = class ResizeObserver {
 const server = setupServer(
   http.get("http://localhost:9000/api/agent-runtime-templates", () =>
     HttpResponse.json([]),
+  ),
+  // No built-in runtime is limited to teams here.
+  http.get("http://localhost:9000/api/agent-runtime-templates/built-ins", () =>
+    HttpResponse.json(AGENT_CATALOG_IDS),
   ),
   http.get("http://localhost:9000/api/organization", () =>
     HttpResponse.json(makeOrganization()),

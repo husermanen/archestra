@@ -410,6 +410,17 @@ export const handlers: HttpHandler[] = [
   }),
   ...getJson("/api/organization", organizationSeed),
   ...getJson("/api/agent-runtime-templates", []),
+  // Every built-in runtime: none is limited to teams in the seed.
+  ...getJson("/api/agent-runtime-templates/built-ins", [
+    "claude-code",
+    "codex",
+    "opencode",
+    "hermes",
+    "openclaw",
+    "grok",
+    "kimi",
+    "copilot",
+  ]),
   ...getJson("/api/agent-runtime-templates/settings", {
     revision: 0,
     templates: [],

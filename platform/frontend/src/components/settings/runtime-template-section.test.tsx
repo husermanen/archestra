@@ -29,6 +29,7 @@ vi.mock("@/lib/config/config.query");
 vi.mock("@/lib/hooks/use-app-name");
 vi.mock("sonner");
 
+const PLATFORM_TEAM_ID = "00000000-0000-4000-8000-0000000000aa";
 type Settings = archestraApiTypes.GetRuntimeTemplateSettingsResponses["200"];
 let settings: Settings;
 let overrides: archestraApiTypes.SaveRuntimeTemplateSettingsData["body"]["popularAgentOverrides"];
@@ -49,6 +50,19 @@ const server = setupServer(
   ),
   http.get("http://localhost:9000/api/credentials", () =>
     HttpResponse.json([]),
+  ),
+  http.get("http://localhost:9000/api/teams", () =>
+    HttpResponse.json({
+      data: [{ id: PLATFORM_TEAM_ID, name: "Platform Team", memberCount: 2 }],
+      pagination: {
+        currentPage: 1,
+        limit: 100,
+        total: 1,
+        totalPages: 1,
+        hasNext: false,
+        hasPrev: false,
+      },
+    }),
   ),
   http.put(
     "http://localhost:9000/api/agent-runtime-templates/settings",
@@ -322,6 +336,47 @@ describe("RuntimeTemplateSection", () => {
     expect(settings.templates[0].runtime.image).toBe(
       "registry.example.com/dev:v1",
     );
+  });
+
+  it("limits a runtime to chosen teams and opens it to everyone again", async () => {
+    mount();
+    const user = userEvent.setup();
+    await user.click(
+      await screen.findByRole("button", { name: "Actions for Codex" }),
+    );
+    await user.click(
+      screen.getByRole("menuitem", { name: "Choose who can use it" }),
+    );
+    const dialog = screen.getByRole("dialog", { name: "Who can use Codex" });
+    const apply = within(dialog).getByRole("button", { name: "Apply" });
+    await user.click(
+      within(dialog).getByRole("radio", { name: /Only some teams/ }),
+    );
+    expect(apply).toBeDisabled();
+    await user.click(within(dialog).getByRole("combobox", { name: "Teams" }));
+    await user.click(
+      await screen.findByRole("option", { name: /Platform Team/ }),
+    );
+    await user.keyboard("{Escape}");
+    await user.click(apply);
+    expect(
+      within(screen.getByRole("list", { name: "Agent Runtimes" })).getByText(
+        "Only Platform Team",
+      ),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() =>
+      expect(overrides?.codex?.teamIds).toEqual([PLATFORM_TEAM_ID]),
+    );
+
+    await user.click(screen.getByRole("button", { name: "Actions for Codex" }));
+    await user.click(
+      screen.getByRole("menuitem", { name: "Choose who can use it" }),
+    );
+    await user.click(screen.getByRole("radio", { name: /Everyone/ }));
+    await user.click(screen.getByRole("button", { name: "Apply" }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(overrides?.codex?.teamIds).toBeUndefined());
   });
 
   it("uses the built-in logo in Add runtime and restores into an empty list", async () => {

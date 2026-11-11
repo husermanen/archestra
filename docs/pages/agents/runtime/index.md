@@ -3,7 +3,7 @@ title: Agent Runtime
 description: Run coding agents and long tasks in their own Kubernetes containers
 order: 2
 beta: "Agent Runtime is in Beta and requires the [Agent Sandbox controller](/docs/agents/runtime/setup#cluster-prerequisites)."
-lastUpdated: 2026-11-03
+lastUpdated: 2026-11-10
 ---
 
 <!-- Renaming/deleting this file? Add a redirect in docs/redirects.json. -->
@@ -40,6 +40,18 @@ With [`organizationSettings:update`](/docs/reference/permissions#organizationSet
 3. Click **Save**. The Create Agent cards and Configuration runtime choices follow the saved order.
 
 Removing a choice preserves existing agents and their runtime configuration.
+
+### Limit a Runtime to Some Teams
+
+Try a new runtime with one team before you offer it to everyone.
+
+1. In **Settings → Agents → Agent Runtimes**, open a runtime's **⋯** menu and choose **Choose who can use it**.
+2. Pick **Only some teams**, select the teams, and click **Apply**.
+3. Click **Save**. The runtime row shows which teams it is limited to.
+
+- Members of those teams, and of their child teams, see the runtime on **Create Agent**, in the **Runtime** picker, and in [`create_agent`](/docs/reference/archestra-mcp-server#create_agent). Everyone with [`organizationSettings:update`](/docs/reference/permissions#organizationSettings:update) sees every runtime.
+- A limit decides which choices people see. Anyone with [`agent:configure-runtime`](/docs/reference/permissions#agent:configure-runtime) can still start from **Custom image**.
+- Agents already using the runtime keep it.
 
 ### Update the Image
 

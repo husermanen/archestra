@@ -1744,6 +1744,43 @@ describe("agent runtime and model tools", () => {
     );
   });
 
+  test("create_agent offers a team-limited template only to that team's members", async ({
+    makeUser,
+    makeMember,
+    makeCustomRole,
+    makeTeam,
+    makeTeamMember,
+  }) => {
+    const team = await makeTeam(organizationId, mockContext.userId as string);
+    await OrganizationModel.patch(organizationId, {
+      popularAgentOverrides: { "claude-code": { teamIds: [team.id] } },
+    });
+    const member = await makeUser();
+    const runtimeRole = await makeCustomRole(organizationId, {
+      permission: { agent: ["configure-runtime"] },
+    });
+    await makeMember(member.id, organizationId, {
+      role: `member,${runtimeRole.role}`,
+    });
+    mockContext = { ...mockContext, userId: member.id };
+
+    const refused = await call(TOOL_CREATE_AGENT_SHORT_NAME, {
+      name: "Beta Claude Code",
+      runtime: { template: "claude-code" },
+    });
+    expect(refused.isError).toBe(true);
+    expect((refused.content[0] as any).text).toContain(
+      "Claude Code template is limited to teams you are not in",
+    );
+
+    await makeTeamMember(team.id, member.id);
+    const created = await call(TOOL_CREATE_AGENT_SHORT_NAME, {
+      name: "Beta Claude Code",
+      runtime: { template: "claude-code" },
+    });
+    expect(created.isError, (created.content[0] as any).text).toBeFalsy();
+  });
+
   test("create_agent pins a model the caller can use and refuses one they cannot", async ({
     makeLlmProviderApiKey,
     makeUser,

@@ -1,5 +1,6 @@
 export const RouteId = {
   ListAgentRuntimeTemplates: "listAgentRuntimeTemplates",
+  ListOfferedBuiltInAgentRuntimes: "listOfferedBuiltInAgentRuntimes",
   GetAgentRuntimeTemplate: "getAgentRuntimeTemplate",
   GetRuntimeTemplateSettings: "getRuntimeTemplateSettings",
   SaveRuntimeTemplateSettings: "saveRuntimeTemplateSettings",

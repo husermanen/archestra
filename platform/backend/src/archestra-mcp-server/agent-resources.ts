@@ -48,6 +48,7 @@ import {
   assertCanBindRuntimeCredentials,
   requireAgentRuntimePermission,
 } from "@/services/agent-runtime/agent-config-validation";
+import { getAgentRuntimeAccess } from "@/services/agent-runtime/runtime-template-access";
 import { resolveDefaultEnvironmentForNewResource } from "@/services/environments/environment";
 import { ResourcePermissions } from "@/services/resource-permissions";
 import { SKILL_CATALOG_UNTRUSTED_NOTE } from "@/skills/skill-catalog-prompt";
@@ -1029,6 +1030,7 @@ async function resolveRuntimeAndModelForWrite(params: {
       : await resolveAgentRuntimeToolInput({
           input: runtimeInput,
           organizationId: context.organizationId,
+          userId: context.userId,
         });
   await requireAgentRuntimePermission({
     agentType: params.agentType,
@@ -1097,6 +1099,7 @@ function describeRuntime(runtime: AgentRuntime | null): string {
 async function resolveAgentRuntimeToolInput(params: {
   input: AgentRuntimeToolInput;
   organizationId: string;
+  userId: string;
 }): Promise<AgentRuntime> {
   const { input } = params;
   if (!("template" in input)) {
@@ -1106,13 +1109,25 @@ async function resolveAgentRuntimeToolInput(params: {
     });
   }
   const { template, ...overrides } = input;
-  const organization = await OrganizationModel.getById(params.organizationId);
+  const [organization, canUse] = await Promise.all([
+    OrganizationModel.getById(params.organizationId),
+    getAgentRuntimeAccess({
+      userId: params.userId,
+      organizationId: params.organizationId,
+    }),
+  ]);
   if (
     isIntegrationHidden(organization?.popularAgentOverrides ?? null, template)
   ) {
     throw new ApiError(
       400,
       `The ${AGENT_CATALOG_NAMES[template]} template is turned off for this organization.`,
+    );
+  }
+  if (!canUse(organization?.popularAgentOverrides?.[template]?.teamIds)) {
+    throw new ApiError(
+      403,
+      `The ${AGENT_CATALOG_NAMES[template]} template is limited to teams you are not in.`,
     );
   }
   if (overrides.claudeCode && template !== "claude-code") {

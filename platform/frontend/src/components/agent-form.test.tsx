@@ -106,6 +106,22 @@ vi.mock("@/lib/agent-runtime-templates.query", () => ({
     isError: false,
     refetch: vi.fn(),
   }),
+  useOfferedBuiltInRuntimes: () => ({
+    data: [
+      "claude-code",
+      "codex",
+      "opencode",
+      "hermes",
+      "openclaw",
+      "grok",
+      "kimi",
+      "copilot",
+    ],
+    isFetching: false,
+    isPending: false,
+    isError: false,
+    refetch: vi.fn(),
+  }),
   useResolveRuntimeTemplate: () => ({ isPending: false, mutate: vi.fn() }),
 }));
 vi.mock("next/navigation");

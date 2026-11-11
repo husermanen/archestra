@@ -80,6 +80,10 @@ beforeEach(() => {
     http.get(`${origin}/api/agent-runtime-templates`, () =>
       HttpResponse.json([]),
     ),
+    // No built-in runtime is limited to teams here.
+    http.get(`${origin}/api/agent-runtime-templates/built-ins`, () =>
+      HttpResponse.json(PopularAgentIdSchema.options),
+    ),
     http.get(`${origin}/api/organization`, () =>
       HttpResponse.json(organization),
     ),

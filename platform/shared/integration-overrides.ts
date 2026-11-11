@@ -160,9 +160,16 @@ export const KnowledgeConnectorOverridesSchema = z.partialRecord(
   IntegrationToggleSchema,
 );
 
+/**
+ * The teams an Agent Runtime is limited to. Absent or empty offers it to
+ * everyone who may configure runtimes.
+ */
+export const AgentRuntimeTeamIdsSchema = z.array(z.string().uuid()).max(100);
+
 const popularAgentOverrideShape = {
   ...integrationToggleShape,
   position: z.number().int().nonnegative().optional(),
+  teamIds: AgentRuntimeTeamIdsSchema.optional(),
 };
 const PopularAgentOverrideSchema = z.strictObject(popularAgentOverrideShape);
 
@@ -365,6 +372,20 @@ export function orderedPopularAgentIds(
     );
 }
 
+/**
+ * Whether a person is offered an Agent Runtime limited to `teamIds`. People
+ * who manage the runtime list are offered every runtime, so they can try one
+ * out before opening it to the rest of the organization.
+ */
+export function canUseAgentRuntime(params: {
+  teamIds: readonly string[] | null | undefined;
+  userTeamIds: readonly string[];
+  managesRuntimes: boolean;
+}): boolean {
+  if (!params.teamIds?.length || params.managesRuntimes) return true;
+  return params.teamIds.some((id) => params.userTeamIds.includes(id));
+}
+
 /** Store both visibility and order in the existing catalog customization. */
 export function withOrderedPopularAgentIds(
   overrides: PopularAgentOverrides | null,
@@ -374,9 +395,12 @@ export function withOrderedPopularAgentIds(
   return Object.fromEntries(
     catalog.map((id) => {
       const position = allowed.indexOf(id);
+      const { hidden: _hidden, ...kept } = overrides?.[id] ?? {};
       return [
         id,
-        position < 0 ? { ...overrides?.[id], hidden: true } : { position },
+        position < 0
+          ? { ...overrides?.[id], hidden: true }
+          : { ...kept, position },
       ];
     }),
   );

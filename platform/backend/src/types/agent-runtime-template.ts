@@ -1,5 +1,6 @@
 import {
   AGENT_CATALOG_NAMES,
+  AgentRuntimeTeamIdsSchema,
   PopularAgentOverridesSchema,
 } from "@archestra/shared";
 import { z } from "zod";
@@ -39,6 +40,8 @@ export const AgentRuntimeTemplateSchema = z.object({
   icon: z.string().max(700_000).nullable(),
   hidden: z.boolean(),
   position: z.number().int().nonnegative().max(1_000),
+  /** Offered only to these teams' members and to runtime managers. */
+  teamIds: AgentRuntimeTeamIdsSchema.optional(),
   runtime: AgentRuntimeSchema.extend({
     image: z
       .string()
