@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.4.29](https://github.com/archestra-ai/archestra/compare/platform-v1.4.28...platform-v1.4.29) (2026-11-12)
+
+
+### Features
+
+* **guardrails:** MCP Guardrails Self-Service in the Git sync repository [1.4] ([#10599](https://github.com/archestra-ai/archestra/issues/10599)) ([ba00652](https://github.com/archestra-ai/archestra/commit/ba00652563d407a99dc479786ea2965be3dde4d3))
+
+
+### Bug Fixes
+
+* **agent-runtime:** fix xAI developer role and Codex runtime wrapper (backport release/1.4) ([#10610](https://github.com/archestra-ai/archestra/issues/10610)) ([a7434eb](https://github.com/archestra-ai/archestra/commit/a7434eb472504ba489f7d3769230255bf17491d1))
+* **guardrails:** keep session trust when run_command reads a saved tool result (backport release/1.4) ([#10601](https://github.com/archestra-ai/archestra/issues/10601)) ([b2f2d93](https://github.com/archestra-ai/archestra/commit/b2f2d93866d738747ab62cf603c5a8e2fb15d991))
+
 ## [1.4.28](https://github.com/archestra-ai/archestra/compare/platform-v1.4.27...platform-v1.4.28) (2026-11-11)
 
 
