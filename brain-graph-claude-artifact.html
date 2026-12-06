@@ -1,0 +1,1163 @@
+<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>jarls hjärna — stjärnkarta</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050a18'/%3E%3Cpath d='M32 10L35.5 28.5L54 32L35.5 35.5L32 54L28.5 35.5L10 32L28.5 28.5Z' fill='%23dff0ff'/%3E%3C/svg%3E">
+<style>
+:root{
+ color-scheme:only dark;
+ --in-oklab: ;
+ --bg:#02040b;
+ --glass:rgba(7,11,24,.78);
+ --glass-hi:rgba(12,18,38,.9);
+ --bd:rgba(152,188,255,.16);
+ --bd-hi:rgba(152,188,255,.38);
+ --tx:#eef3ff;
+ --mu:#a2b3cf;
+ --ac:#7ec8ff;
+ --ac-bg:rgba(126,200,255,.18);
+ --side-w:392px;
+}
+@supports (background:linear-gradient(in oklab,white,black)){
+ :root{--in-oklab:in oklab}
+}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:rgba(138,175,255,.3) transparent}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(138,175,255,.28);border-radius:999px}
+html,body{
+ margin:0;height:100vh;height:100dvh;overflow:hidden;
+ font:13px/1.45 Inter,'Segoe UI',system-ui,-apple-system,sans-serif;
+ color:var(--tx);
+ background-color:var(--bg);
+ background-image:
+  radial-gradient(960px 680px at 26% 24%,rgba(28,52,118,.48) 0%,transparent 65%),
+  radial-gradient(840px 620px at 78% 72%,rgba(46,24,88,.34) 0%,transparent 68%),
+  linear-gradient(160deg var(--in-oklab),#070d20 0%,#030611 55%,#02040b 100%);
+}
+#g{position:fixed;inset:0;overflow:hidden}
+canvas{display:block;touch-action:none}
+button{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.panel{
+ background:var(--glass);
+ background:linear-gradient(165deg var(--in-oklab),rgba(13,20,44,.84),rgba(6,10,22,.76));
+ backdrop-filter:blur(20px) saturate(145%);
+ -webkit-backdrop-filter:blur(20px) saturate(145%);
+ border:1px solid var(--bd);
+ border-radius:14px;
+ box-shadow:inset 0 1px 0 rgba(210,228,255,.09),0 14px 38px rgba(0,0,0,.56),0 0 28px rgba(45,88,175,.11);
+}
+#left-rail{
+ position:fixed;left:16px;top:16px;bottom:94px;width:324px;
+ display:flex;flex-direction:column;gap:10px;pointer-events:none;z-index:4;
+ transition:opacity .22s ease,transform .22s ease;
+}
+#left-rail .panel{pointer-events:auto}
+#top{padding:12px 14px;flex-shrink:0;max-height:56vh;overflow:auto}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hd-actions{display:flex;align-items:center;gap:6px}
+#top h1{margin:0;font-size:16px;letter-spacing:.3px;display:flex;align-items:center;gap:8px;font-weight:650}
+#dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#9fb0cc;box-shadow:0 0 10px currentColor;flex-shrink:0}
+#dot.live{background:#4ff0c2;color:#4ff0c2}
+#dot.reconnecting{background:#ffcb6b;color:#ffcb6b}
+.live-pill{
+ font-size:10.5px;color:var(--mu);padding:2px 8px;border-radius:999px;
+ border:1px solid var(--bd);background:rgba(255,255,255,.04);white-space:nowrap;
+}
+.icon-btn{
+ width:24px;height:24px;border-radius:7px;border:1px solid var(--bd);
+ background:rgba(255,255,255,.05);color:var(--mu);cursor:pointer;
+ display:inline-flex;align-items:center;justify-content:center;font-size:12px;padding:0;
+}
+.icon-btn:hover{background:rgba(255,255,255,.12);color:var(--tx);border-color:var(--bd-hi)}
+#top .sub{color:var(--mu);font-size:12px;margin-top:3px}
+.search-wrap{position:relative;margin-top:9px;display:flex;align-items:center}
+#q{
+ width:100%;padding:7px 66px 7px 11px;
+ background:rgba(3,6,16,.68);border:1px solid var(--bd);
+ color:var(--tx);border-radius:9px;outline:none;font:inherit;font-size:12.5px;
+}
+#q::placeholder{color:var(--mu);opacity:.85}
+#q:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(126,200,255,.14)}
+.q-count{
+ position:absolute;right:28px;font-size:10.5px;color:var(--ac);
+ background:rgba(126,200,255,.12);padding:1px 6px;border-radius:999px;pointer-events:none;
+}
+.q-clear{
+ position:absolute;right:6px;width:20px;height:20px;border:0;border-radius:6px;
+ background:rgba(255,255,255,.08);color:var(--tx);cursor:pointer;
+ display:inline-flex;align-items:center;justify-content:center;font-size:14px;line-height:1;padding:0;
+}
+.q-clear:hover{background:rgba(255,255,255,.18)}
+.row{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.filter-sec{margin-top:8px;padding-top:7px;border-top:1px solid rgba(152,188,255,.1)}
+.filter-hd{display:flex;align-items:center;justify-content:space-between;font-size:10px;color:var(--mu);text-transform:uppercase;letter-spacing:.7px;margin-bottom:5px;gap:6px}
+.filter-hd-btns{display:flex;align-items:center;gap:4px}
+.tg{
+ cursor:pointer;padding:2.5px 8px;border-radius:999px;border:1px solid var(--bd);
+ font-size:11px;user-select:none;background:rgba(255,255,255,.04);
+ display:inline-flex;align-items:center;gap:4px;transition:opacity .15s ease,border-color .15s ease,background .15s ease;
+}
+.tg:hover{background:rgba(255,255,255,.09)}
+.tg.off{opacity:.38;text-decoration:line-through;filter:grayscale(.45)}
+.tg.on{background:var(--ac-bg);border-color:var(--ac);color:#fff}
+.tg.reset{color:var(--tx);border-color:var(--bd-hi);background:rgba(126,200,255,.16)}
+.mode-pill{
+ cursor:pointer;padding:1px 6px;border-radius:6px;border:1px solid var(--bd);
+ background:rgba(255,255,255,.05);color:var(--ac);font-size:10px;text-transform:none;letter-spacing:0;
+}
+.mode-pill:hover{background:rgba(126,200,255,.15)}
+.btn{
+ cursor:pointer;padding:4.5px 9px;border-radius:8px;border:1px solid var(--bd);
+ background:rgba(255,255,255,.06);color:var(--tx);font-size:11.5px;
+ display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+ transition:background .15s ease,border-color .15s ease;
+}
+.btn:hover{background:rgba(255,255,255,.12);border-color:var(--bd-hi)}
+.btn.on{background:var(--ac-bg);border-color:var(--ac);color:#fff}
+#stats{padding:11px 14px;flex:1;min-height:96px;overflow:auto}
+h3{margin:11px 0 5px;font-size:10.5px;color:var(--mu);text-transform:uppercase;letter-spacing:.9px;font-weight:650}
+h3:first-child{margin-top:0}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.kpi div{background:rgba(255,255,255,.04);border:1px solid rgba(152,188,255,.08);border-radius:9px;padding:6px;text-align:center}
+.kpi b{display:block;font-size:16px;color:#fff;font-variant-numeric:tabular-nums}
+.kpi span{font-size:10.5px;color:var(--mu)}
+.li{
+ cursor:pointer;padding:3px 5px;border-radius:6px;display:flex;justify-content:space-between;
+ align-items:center;gap:8px;white-space:nowrap;overflow:hidden;font-size:12px;
+}
+.li span{overflow:hidden;text-overflow:ellipsis}
+.li:hover{color:var(--ac);background:rgba(126,200,255,.08)}
+.li.sel{color:#fff;background:rgba(126,200,255,.16)}
+.li i{color:var(--mu);font-style:normal;font-size:11px;font-variant-numeric:tabular-nums;flex-shrink:0}
+#side{
+ position:fixed;right:16px;top:16px;bottom:16px;width:var(--side-w);
+ display:flex;flex-direction:column;padding:13px 14px;z-index:4;
+ transition:opacity .22s ease,transform .22s ease;
+}
+#side-resizer{
+ position:absolute;left:-5px;top:14px;bottom:14px;width:10px;cursor:ew-resize;
+ display:flex;align-items:center;justify-content:center;
+}
+#side-resizer::after{
+ content:'';width:2px;height:36px;border-radius:999px;background:rgba(152,188,255,.22);
+ transition:background .15s ease,height .15s ease;
+}
+#side-resizer:hover::after,#side.resizing #side-resizer::after{background:var(--ac);height:56px}
+.side-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.crumb{font-size:11px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side-btns{display:flex;align-items:center;gap:5px;flex-shrink:0}
+#pt{font-size:14.5px;font-weight:650;margin-bottom:3px;word-break:break-word;color:#fff}
+#pm{color:var(--mu);font-size:11.5px;margin-bottom:9px;line-height:1.4}
+#prev{flex:1;overflow:auto;line-height:1.55;padding-right:6px;font-size:12.8px}
+#prev h1,#prev h2,#prev h3{color:#fff;text-transform:none;letter-spacing:0;font-size:14px;margin:13px 0 5px}
+#prev h1{font-size:16px}
+#prev a{color:var(--ac);cursor:pointer;text-decoration:none;border-bottom:1px dotted rgba(126,200,255,.6)}
+#prev a.ext{color:#8bf3d8;border-bottom-color:rgba(139,243,216,.5)}
+#prev a.nb-chip{
+ display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;
+ font-size:11.5px;background:rgba(255,255,255,.05);border:1px solid var(--bd);color:var(--tx);
+}
+#prev a.nb-chip:hover{background:rgba(126,200,255,.15);border-color:var(--bd-hi);color:#fff}
+.nb-list{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:9px}
+.why-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-bottom:10px;color:var(--mu);font-size:11.5px}
+.why-chip{padding:1px 7px;border-radius:999px;background:rgba(255,203,107,.1);border:1px solid rgba(255,203,107,.24);color:#ffdca0;font-size:11px}
+#prev code{background:rgba(0,0,0,.45);border:1px solid rgba(152,188,255,.12);padding:1px 5px;border-radius:4px;font-size:11.8px}
+#prev pre{background:rgba(0,0,0,.45);border:1px solid rgba(152,188,255,.12);padding:9px;border-radius:8px;overflow:auto;white-space:pre-wrap;font-size:11.8px}
+#prev blockquote{margin:6px 0;padding-left:10px;border-left:3px solid var(--ac);color:var(--mu)}
+#prev ul{padding-left:18px;margin:4px 0}
+#prev table{width:100%;border-collapse:collapse;margin:8px 0;font-size:11.5px;background:rgba(4,8,20,.55);border-radius:8px;overflow:hidden;border:1px solid var(--bd)}
+#prev th,#prev td{padding:6px 8px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}
+#prev th{background:rgba(126,200,255,.11);color:#fff;font-weight:600}
+#prev tr:last-child td{border-bottom:none}
+.feed-wrap{border-top:1px solid var(--bd);margin-top:8px;padding-top:6px;flex-shrink:0}
+.feed-bar{display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none}
+.feed-bar h3{margin:0}
+#feed{max-height:110px;overflow:auto;font-size:11.5px;margin-top:5px}
+.feed-wrap.collapsed #feed{display:none}
+.ch{padding:4px 0;border-bottom:1px solid var(--bd);cursor:pointer}
+.ch:hover{color:var(--ac)}
+.added{color:#4ff0c2}.removed{color:#ff7866}.modified{color:#ffcb6b}
+#tl{
+ position:fixed;left:16px;right:calc(var(--side-w) + 32px);bottom:16px;padding:10px 14px;
+ display:flex;align-items:center;gap:12px;z-index:4;
+ transition:opacity .22s ease,transform .22s ease,right .18s ease;
+}
+body.side-collapsed #tl{right:16px}
+.tl-mid{flex:1;min-width:120px;display:flex;flex-direction:column;gap:4px}
+#ts{width:100%;margin:0;accent-color:var(--ac);cursor:pointer;--progress:100%}
+.tl-ticks{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:var(--mu)}
+.tl-tick{background:none;border:0;padding:0;color:var(--mu);cursor:pointer;font-size:10.5px}
+.tl-tick:hover{color:var(--ac)}
+#tld{
+ display:flex;align-items:center;gap:7px;white-space:nowrap;
+ color:var(--tx);font-size:12px;font-variant-numeric:tabular-nums;
+}
+.tl-era{
+ padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:600;
+ background:rgba(152,188,255,.14);color:var(--ac);border:1px solid rgba(152,188,255,.26);
+}
+.tl-era.now{background:rgba(79,240,194,.16);color:#4ff0c2;border-color:rgba(79,240,194,.35)}
+.tl-cnt{color:var(--mu)}
+#tip{position:fixed;pointer-events:none;padding:7px 10px;font-size:12px;border-radius:10px;display:none;z-index:10;max-width:300px}
+#hud-show{position:fixed;left:16px;top:16px;z-index:6;display:none}
+#tab-left{position:fixed;left:16px;top:16px;z-index:5;display:none}
+#tab-side{position:fixed;right:16px;top:16px;z-index:5;display:none}
+body.left-collapsed #left-rail{opacity:0;pointer-events:none;transform:translateX(-18px)}
+body.left-collapsed #left-rail .panel{pointer-events:none}
+body.left-collapsed:not(.hud-hidden) #tab-left{display:inline-flex}
+body.side-collapsed #side{opacity:0;pointer-events:none;transform:translateX(18px)}
+body.side-collapsed:not(.hud-hidden) #tab-side{display:inline-flex}
+body.hud-hidden #left-rail{opacity:0;pointer-events:none;transform:translateX(-16px)}
+body.hud-hidden #left-rail .panel{pointer-events:none}
+body.hud-hidden #side{opacity:0;pointer-events:none;transform:translateX(16px)}
+body.hud-hidden #tl{opacity:0;pointer-events:none;transform:translateY(16px)}
+body.hud-hidden #hud-show{display:inline-flex}
+#close-note{display:none}
+@media (max-width:930px){
+ #left-rail{left:12px;top:12px;bottom:auto;width:min(324px,calc(100vw - 24px))}
+ #top{max-height:54vh;overflow:auto}
+ #stats{display:none}
+ #tl{left:12px;right:12px!important;bottom:12px;flex-wrap:wrap;gap:8px}
+ #tld{width:100%;justify-content:space-between}
+ #side{display:none;left:12px;right:12px;top:auto;bottom:92px;width:auto!important;max-height:46vh;z-index:5}
+ #side-resizer{display:none}
+ .note-open #side{display:flex}
+ #side .feed-wrap{display:none}
+ #close-note{display:inline-flex}
+ #pt{word-break:normal;overflow-wrap:anywhere}
+}
+@media (prefers-reduced-motion:reduce){
+ #left-rail,#side,#tl,.tg,.btn{transition:none}
+}
+</style></head><body>
+<div id="g"><canvas id="c"></canvas></div>
+<button type="button" id="hud-show" class="panel btn">Visa HUD (H)</button>
+<button type="button" id="tab-left" class="panel btn" title="Visa vänsterpanel ([)">▶ Filter &amp; nav</button>
+<button type="button" id="tab-side" class="panel btn" title="Visa sidopanel (])">◀ Anteckning</button>
+<div id="left-rail">
+ <div id="top" class="panel">
+  <div class="hd">
+   <h1><span id="dot"></span>jarls hjärna</h1>
+   <div class="hd-actions">
+    <span id="live-status" class="live-pill">Fristående</span>
+    <button type="button" id="bCollapseLeft" class="icon-btn" title="Fäll ihop panel ([)" aria-label="Fäll ihop vänsterpanel">◀</button>
+   </div>
+  </div>
+  <div class="sub" id="cnt"></div>
+  <div class="search-wrap">
+   <input id="q" type="text" autocomplete="off" spellcheck="false" placeholder="Sök stjärnor, taggar, text…" aria-label="Sök anteckningar">
+   <span id="q-count" class="q-count" hidden></span>
+   <button type="button" id="q-clear" class="q-clear" aria-label="Rensa sökning" hidden>×</button>
+  </div>
+  <div class="filter-sec">
+   <div class="filter-hd"><span>Mappar</span><span id="active-filter-badge"></span></div>
+   <div class="row" id="leg" style="margin-top:0"></div>
+  </div>
+  <div class="filter-sec">
+   <div class="filter-hd"><span>Status &amp; typ</span></div>
+   <div class="row" id="status-filters" style="margin-top:0">
+    <button type="button" class="tg on" data-st="all">Alla</button>
+    <button type="button" class="tg" data-st="unverified">Obekräftade / Öppna</button>
+    <button type="button" class="tg" data-st="hubs">Nav (≥ 5)</button>
+    <button type="button" class="tg" data-st="recent">Senaste</button>
+   </div>
+  </div>
+  <div class="filter-sec" id="tag-sec">
+   <div class="filter-hd">
+    <span>Taggar</span>
+    <div class="filter-hd-btns">
+     <button type="button" id="bAllTags" class="mode-pill" title="Visa alla taggar eller topp-14">Visa alla</button>
+     <button type="button" id="bTagMode" class="mode-pill" title="Växla ELLER / OCH mellan valda taggar">ELLER</button>
+    </div>
+   </div>
+   <div class="row" id="tag-filters" style="margin-top:0"></div>
+  </div>
+  <div class="filter-sec" id="depth-sec" hidden>
+   <div class="filter-hd"><span>Fokusdjup kring vald stjärna</span></div>
+   <div class="row" id="depth-filters" style="margin-top:0">
+    <button type="button" class="tg on" data-dp="0">Alla</button>
+    <button type="button" class="tg" data-dp="1">1 steg</button>
+    <button type="button" class="tg" data-dp="2">2 steg</button>
+   </div>
+  </div>
+  <div class="row" style="margin-top:9px;padding-top:8px;border-top:1px solid rgba(152,188,255,.1)">
+   <button type="button" class="btn on" id="bRel" aria-pressed="true">Relaterade</button>
+   <button type="button" class="btn on" id="bFold" aria-pressed="true">Mappstruktur</button>
+   <button type="button" class="btn on" id="bClust" aria-pressed="true">Kluster</button>
+   <button type="button" class="btn" id="bFit">Centrera</button>
+   <button type="button" class="btn" id="bHud" aria-pressed="false" title="Växla paneler (H)">Dölj HUD</button>
+   <button type="button" class="btn" id="bResetAll" hidden>Nollställ filter</button>
+  </div>
+ </div>
+ <div id="stats" class="panel"></div>
+</div>
+<div id="side" class="panel">
+ <div id="side-resizer" title="Dra för att ändra bredd"></div>
+ <div class="side-top">
+  <span class="crumb" id="pcrumb">Översikt</span>
+  <div class="side-btns">
+   <button type="button" class="btn" id="bFocusSel" hidden title="Centrera vald stjärna">🎯 Centrera</button>
+   <button type="button" class="btn" id="close-note">Stäng</button>
+   <button type="button" id="bCollapseSide" class="icon-btn" title="Fäll ihop sidopanel (])" aria-label="Fäll ihop sidopanel">▶</button>
+  </div>
+ </div>
+ <div id="pt">Förhandsvisning</div>
+ <div id="pm">Klicka på en stjärna för att läsa anteckningen.</div>
+ <div id="prev"></div>
+ <div class="feed-wrap" id="feed-wrap">
+  <div class="feed-bar" id="feed-toggle">
+   <h3 id="feed-hd">Senaste ändringar (live)</h3>
+   <span style="font-size:11px;color:var(--mu)" id="feed-arrow">▾</span>
+  </div>
+  <div id="feed"></div>
+ </div>
+</div>
+<div id="tl" class="panel">
+ <button type="button" class="btn" id="play" aria-label="Spela tidslinje">▶ Spela</button>
+ <div class="tl-mid">
+  <input type="range" id="ts" min="0" max="1000" value="1000" aria-label="Tidslinje">
+  <div class="tl-ticks" id="tl-ticks"></div>
+ </div>
+ <div id="tld" aria-live="polite"></div>
+</div>
+<div id="tip" class="panel"></div>
+<script>
+const EMBED={"related":[{"source":"attention.md","target":"jarl-ab/INDEX.md","kind":"related","why":["brain","canvas","company","municipality","profile","projects"]},{"source":"jarl-ab/INDEX.md","target":"log.md","kind":"related","why":["brain","canvas","index","projects","strategy"]},{"source":"jarl-ab/INDEX.md","target":"raw/research-strategy-2026-10-16.md","kind":"related","why":["business","canvas","strategy"]},{"source":"jarl-ab/INDEX.md","target":"raw/x-argona0x-second-brain-2026-10-16.md","kind":"related","why":["brain","projects","summary"]},{"source":"jarl-ab/out/strategy-plan.md","target":"raw/interview-2026-10-16.md","kind":"related","why":["company","first","problem"]},{"source":"jarl-ab/profile.md","target":"jarl-ab/x-jarl-ab.md","kind":"related","why":["interactive","migrationatlas","posts","website"]},{"source":"jarl-ab/profile.md","target":"raw/x-grokbot-viral-2026-10-16.md","kind":"related","why":["created","posts","summary"]},{"source":"jarl-ab/voice.md","target":"quarantine/political-2026-10-16.md","kind":"related","why":["replies","reply","voice"]},{"source":"jarl-ab/voice.md","target":"raw/chat-2026-10-16.md","kind":"related","why":["reply","short","voice"]},{"source":"jarl-ab/voice.md","target":"raw/x-argona0x-second-brain-2026-10-16.md","kind":"related","why":["rules","summary","voice"]},{"source":"jarl-ab/x-jarl-ab.md","target":"out/research-danmartell-grokbot.md","kind":"related","why":["https","posts","status"]},{"source":"jarl-brain-system.md","target":"raw/x-argona0x-second-brain-2026-10-16.md","kind":"related","why":["first","people","projects","rules","voice"]},{"source":"me.md","target":"voice.md","kind":"related","why":["chats","comments","interview","takeout","youtube"]},{"source":"out/research-danmartell-grokbot.md","target":"out/x-grokbot-viral-latest.md","kind":"related","why":["https","likes","status","views","viral"]},{"source":"out/research-danmartell-grokbot.md","target":"raw/x-grokbot-viral-2026-10-16.md","kind":"related","why":["likes","posts","views"]},{"source":"out/research-danmartell-grokbot.md","target":"raw/x-jarl-2026-10-16.md","kind":"related","why":["https","likes","posts","status"]},{"source":"out/x-grokbot-viral-latest.md","target":"raw/x-jarl-2026-10-16.md","kind":"related","why":["bookmarks","https","likes","status"]},{"source":"quarantine/political-2026-10-16.md","target":"raw/chat-2026-10-16.md","kind":"related","why":["brain","reply","voice","youtube"]},{"source":"raw/gmail-sent/2025-03-10-19582432685f61be.txt","target":"raw/gmail-sent/2026-03-30-19d3d850e43cd968.txt","kind":"related","why":["authuser","gmail","google","https","laonity","subject"]},{"source":"raw/jung-book-2026-10-16.txt","target":"raw/jung-outline-easy-2026-10-16.txt","kind":"related","why":["chapter","psyche","unconscious"]},{"source":"raw/jung-night-sea-journey-2026-10-16.md","target":"raw/jung-outline-2026-10-16.txt","kind":"related","why":["depths","everything","focus","myself","opening","psyche"]},{"source":"raw/jung-night-sea-journey-2026-10-16.md","target":"raw/jung-outline-easy-2026-10-16.txt","kind":"related","why":["depths","everything","myself","psyche","sitting","stone"]},{"source":"raw/jung-outline-2026-10-16.txt","target":"raw/jung-outline-easy-2026-10-16.txt","kind":"related","why":["depths","everything","myself","psyche","sitting","stone"]},{"source":"Codex-minne/Hjärngrafen.md","target":"INDEX.md","kind":"related","why":["hjärngraf","stjärnkarta","index","noder"]},{"source":"Codex-minne/AI Human System.md","target":"jarl-brain-system.md","kind":"related","why":["brain","system","voice","röst"]},{"source":"Codex-minne/Enheter och samtalsregler.md","target":"rules.md","kind":"related","why":["samtalsregler","röst","regler"]},{"source":"Codex-minne/Enheter och samtalsregler.md","target":"Codex-minne/Blue Yeti och Röstkontroll.md","kind":"related","why":["röstkontroll","mikrofon","ljud"]},{"source":"Codex-minne/RTX 5060 Ti 16 GB.md","target":"Codex-minne/HP-prototyper.md","kind":"related","why":["hårdvara","gpu","vram","arbetsstation"]},{"source":"Codex-minne/RTX 5060 Ti 16 GB.md","target":"Codex-minne/Agentic OS AI Ops.md","kind":"related","why":["lokal-ai","vram","agentic-os"]},{"source":"Codex-minne/Krypterad D-disk.md","target":"Codex-minne/OPNsense.md","kind":"related","why":["opnsense","säkerhet","disk"]},{"source":"Codex-minne/Krypterad D-disk.md","target":"me.md","kind":"related","why":["D:\\AIA","lokalt","filer"]},{"source":"Codex-minne/Obsidian Arbetsyta.md","target":"Codex-minne/Agentic OS AI Ops.md","kind":"related","why":["obsidian","arbetsyta","agentic-os","statussida"]},{"source":"Codex-minne/Obsidian Arbetsyta.md","target":"Codex-minne/Delat Notion-minne.md","kind":"related","why":["obsidian","notion","kunskapsbas"]},{"source":"Codex-minne/Google Företagsprofil Luis.md","target":"Codex-minne/A.L Gräv & Schakt.md","kind":"related","why":["luis","företagsprofil","webbplats"]},{"source":"Codex-minne/Utlandsvistelse 6 månader.md","target":"Codex-minne/USA-resa och Tal.md","kind":"related","why":["utomlands","usa","resa","plan"]},{"source":"Codex-minne/Söderort och Ronnebyvägen.md","target":"Codex-minne/Livsboken.md","kind":"related","why":["söderort","ronnebyvägen","livsboken","barndom"]},{"source":"Codex-minne/Söderort och Ronnebyvägen.md","target":"me.md","kind":"related","why":["stockholm","rågsved","söderort"]},{"source":"Codex-minne/Mor och Far 1995.md","target":"Codex-minne/Livsboken.md","kind":"related","why":["livsboken","kapitelplan","familj","1995"]},{"source":"Codex-minne/Svenskt Aktiebolag Online.md","target":"jarl-ab/profile.md","kind":"related","why":["aktiebolag","online","jarl-ab"]},{"source":"Codex-minne/Svenskt Aktiebolag Online.md","target":"jarl-ab/out/strategy-plan.md","kind":"related","why":["aktiebolag","bolagsverket","företagsform"]},{"source":"Codex-minne/Jung-avatar.md","target":"Codex-minne/Shorts AI Studio.md","kind":"related","why":["jung","avatar","metahuman","röst"]},{"source":"Codex-minne/ShadowQuotes och Human Hybrid.md","target":"projects/jung-book.md","kind":"related","why":["jung","quotes","verifierade-citat"]},{"source":"Codex-minne/Familjeappens backup.md","target":"Codex-minne/Familjeappen.md","kind":"related","why":["familjeappen","backup","säkerhet"]}],"nodes":[{"id":"INDEX.md","folder":"(root)","size":3422,"tags":["index","kärna"],"preview":"# INDEX\n\n> Summary: One line per file in the brain. Read this first.\n> Date: 2026-10-16\n> Source: none (generated from folder)\n\n## READ FIRST\n- jarl-brain-system.md: Who jarl is, goal, EU app decisions, rules, unknowns.\n- rules.md: 11 numbered standing rules; reread before every task.\n- voice.md: 13 personal writing rules with jarl's verbatim lines.\n- me.md: Personal facts, interests, personal X side.\n\n## personal\n- attention.md: Open items needing jarl's input or yes.\n- log.md: Dated log of what happened and was decided.\n\n## projects\n- projects/jung-book.md: Jung book knowledge source (Julius); cite only verified-register quotes.\n- projects/it-company.md: EU dating+friends app; owner Julius; all decisions.\n\n## out\n- out/lean-canvas-v2.md: Lean Canvas v2 for the EU app, risks + GDPR flags.\n- out/research-danmartell-grokbot.md: Top Dan Martell / Grok Bot posts + 8 writing patterns.\n- out/x-grokbot-viral-latest.md: Top 10 viral Grok Bot X posts + patterns.\n- out/dan-ai-sound-like-you.md: MISSING, rebuildable from raw/yt-wtaRjOFqdyU-2026-10-16.md (Dan's 8 steps applied to jarl).\n\n## people\n- people/jimpa.md: Jimpa, very close long-time friend.\n- people/dan-martell.md: Dan Martell, study model, not a contact.\n\n## jarl-ab/\n- jarl-ab/INDEX.md: Company index; read only for business work.\n- jarl-ab/profile.md: Business identity, offer, website, launch.\n- jarl-ab/voice.md: Business/launch-post writing rules.\n- jarl-ab/x-jarl-ab.md: All Jarl AB X items incl. 3,277-view launch post.\n- jarl-ab/projects/scb-municipality-map.md: SCB municipality map, built by jarl.\n- jarl-ab/out/strategy-plan.md: 12-week strategy plan (Lean Canvas + Rumelt).\n\n## raw/ (read-only)\n- raw/chat-2026-10-16.md: jarl's chat messages verbatim.\n- raw/interview-2026-10-16.md: Interview answers (chat + voice).\n- raw/x-jarl-2026-10-16.md: X scan of @Jarl1196724.\n- raw/yt-wtaRjOFqdyU-2026-10-16.md: Transcript, Dan Martell \"How to Make AI Sound EXACTLY Like You\".\n- raw/newsletter-prompt-2026-10-16.md: jarl's newsletter interview prompt.\n- raw/research-eu-meeting-app-2026-10-16.md: Cross-EU dating/friend apps + GDPR/DSA sources.\n- raw/research-strategy-2026-10-16.md: Strategy frameworks + Swedish company setup sources.\n- raw/research-danmartell-grokbot-2026-10-16.md: X + YouTube data on Dan Martell and Grok Bot.\n- raw/x-grokbot-viral-2026-10-16.md: X search of viral Grok Bot posts Oct 11–16.\n- raw/gmail-sent/2025-03-10-19582432685f61be.txt: Sent job application email.\n- raw/gmail-sent/2026-03-30-19d3d850e43cd968.txt: Sent Carl Jung link to self.\n- raw/youtube-takeout-2026-10-16/ (+ .zip): YouTube Takeout export.\n- raw/youtube-liked-2026-10-16.tsv: 773 liked YouTube videos.\n- raw/upload-2026-10-16-1311.zip: SCB map zip upload.\n\n## tools\n- overview.html: Live dashboard, auto-generated by tools/overview.py.\n- tools/overview.py: Builds overview.html (stdlib Python).\n- tools/live.bat: Windows: rebuild every 20s, serve localhost:8787.\n- tools/watch.sh: Box: rebuild loop every 20s.\n\n## excluded\n- quarantine/: Political and insulting content. Never read for drafts.\n- raw/jung-outline-2026-10-16.txt: text extract of the Jung outline PDF\n- raw/jung-book-2026-10-16.txt: text extract of the full Jung book (private)\n- raw/jung-night-sea-journey-2026-10-16.md: \"The Night Sea Journey\" Jung outline, 12 stations (docx alongside)\n- raw/jung-outline-easy-2026-10-16.txt: text extract of the easy-read Jung outline (private)\n","mtime":1792166020.2452168},{"id":"attention.md","folder":"(root)","size":1660,"tags":["prioritet","kärna"],"preview":"# attention\n\n> Summary: Top 5 projects: current state and next step.\n> Date: 2026-10-16\n> Source: projects/it-company.md, out/lean-canvas-v2.md, jarl-ab/profile.md, jarl-ab/x-jarl-ab.md, jarl-ab/projects/scb-municipality-map.md, projects/jung-book.md, jarl-brain-system.md, log.md\n\n1. **EU dating+friends app** (owner Julius) — Lean Canvas v2 done 2026-10-16; verification free in subscription; next: finish the 3 free risk tests (desk Test 1 started, Test 2 outreach parked for jarl's yes). [projects/it-company.md](projects/it-company.md), [out/lean-canvas-v2.md](out/lean-canvas-v2.md)\n2. **Jarl AB · data maps** — Website and MigrationAtlas EU live 2026-10-16; launch post 3,277 views on @Jarl1196724; next: wait for DMs/inquiries on the live offer; separate business X still waiting on jarl's signup (2026-10-16 13:34). [jarl-ab/profile.md](jarl-ab/profile.md), [jarl-ab/x-jarl-ab.md](jarl-ab/x-jarl-ab.md)\n3. **SCB municipality map** — Built by jarl, filed 2026-10-16; portfolio under Jarl AB; next: GUESS keep as demo (no open build step in sources). [jarl-ab/projects/scb-municipality-map.md](jarl-ab/projects/scb-municipality-map.md)\n4. **Jung book** (owner Julius) — Full book finished 2026-10-16 15:12 (private); next: use as background only; cite only verified-register quotes. [projects/jung-book.md](projects/jung-book.md)\n5. **Second brain / voice** — System file + weekday/Sunday routines live; Dan interview 2 of 4 done; `out/dan-ai-sound-like-you.md` missing (rebuildable from raw); next: daily interview from unknowns in [jarl-brain-system.md](jarl-brain-system.md); stale `out/strategy-plan.md` on D: needs jarl's yes to remove.\n","mtime":1792163018.0812168},{"id":"jarl-ab/INDEX.md","folder":"jarl-ab","size":780,"tags":["företag","index"],"preview":"# Jarl AB INDEX\n\n> Summary: Index of jarl's company Jarl AB (data maps), kept apart from the personal brain.\n> Date: 2026-10-16\n> Source: raw/x-jarl-2026-10-16.md, raw/upload-2026-10-16-1311.zip\n\n- profile.md: Business identity: name, bio, offer, website, launch.\n- voice.md: Business/launch-post writing rules with quotes.\n- x-jarl-ab.md: Every Jarl AB X item (profile, launch posts, MigrationAtlas thread, replies, bookmarks) with URL + metrics.\n- projects/scb-municipality-map.md: SCB municipality map (jarl-map), built by jarl.\n- out/strategy-plan.md: 12-week IT-company strategy plan (Lean Canvas + Rumelt). lean-canvas-v1 lost; replaced by ../out/lean-canvas-v2.md.\n- Related personal idea: ../projects/it-company.md (EU meeting app, his own problem; may become a company).\n","mtime":1792153555.0615141},{"id":"jarl-ab/out/strategy-plan.md","folder":"jarl-ab","size":4336,"tags":["företag","strategi"],"preview":"# strategy-plan\n\n> Summary: One-page plan to finish an IT-company strategy in 12 weeks: Lean Canvas + Rumelt kernel, fill-in template, weekly steps, Swedish setup links.\n> Date: 2026-10-16\n> Source: raw/research-strategy-2026-10-16.md\n\n## Recommended framework\n\nUse **Lean Canvas** (Ash Maurya / Techstars) for the business model — built for early stage, problem-first, one page, dated hypotheses.\nWrap it with Rumelt’s **kernel**: Diagnosis → Guiding policy → Coherent actions. That is the strategy; goals alone are not.\n\nSkip a full Business Model Canvas until you have traction. BMC is for how an existing business runs. Lean Canvas swaps partners/activities/resources/relationships for Problem, Solution, Key Metrics, Unfair Advantage.\n\nFirst pass: 20 minutes. Date every version. Update when you learn something, not on a calendar.\n\n## Fill-in strategy template (one page)\n\n**A. Rumelt kernel**\n1. Diagnosis — What’s the real challenge? (one sentence)\n2. Guiding policy — How you attack it; what you will *not* do\n3. Coherent actions — 3–5 coordinated next moves\n\n**B. Lean Canvas** (fill Problem + Customer before Solution)\n| Block | Your answer |\n|-------|-------------|\n| Problem (top 1–3, lived) | |\n| Existing alternatives | |\n| Customer segments / Early adopters | |\n| Unique Value Proposition | |\n| High-level concept (X for Y) | |\n| Solution (minimum) | |\n| Channels | |\n| Revenue streams | |\n| Cost structure | |\n| Key metrics (leading) | |\n| Unfair advantage | |\n\n**C. Riskiest assumption** (usually: does the problem hurt enough to pay?)\nTest this week: ___\n\n**D. Sweden form (decide later, after idea holds)**\n[ ] Enskild firma — no capital; personal liability; register Skatteverket (± Bolagsverket)\n[ ] Aktiebolag — min 25 000 kr capital; company liable; Bolagsverket + Skatteverket; årsredovisning\n\nVersion: ____ Date: ____\n\n## 12-week plan → finished strategy\n\nWeek 1 — **Choose the idea.** List 3 IT ideas. Pick one problem + who has it. Write first Lean Canvas (20 min).\nWeek 2 — Talk to 5 people with that problem. Ask what they do today, not if they like your idea. Update canvas.\nWeek 3 — Tighten UVP. One sentence: life after the problem is gone. Kill fluffy words.\nWeek 4 — Map channels + early adopters. Name how you find 20 more people.\nWeek 5 — Rough unit economics: what they pay, what it costs you. Blank is fine if honest.\nWeek 6 — Rank riskiest assumption. Run one cheap test (landing page, concierge, or pre-order ask). Demo-Sell-Build: don’t build product yet.\nWeek 7 — Write Rumelt kernel from evidence. If diagnosis changed, rewrite canvas.\nWeek 8 — Second test batch. Keep or kill the idea. Pivot once if needed; date the new canvas.\nWeek 9 — Coherent actions for next 90 days. Max 5. Drop the rest.\nWeek 10 — Swedish form choice: enskild firma vs AB (Bolagsverket compare). Draft Verksamt checklist. Don’t register yet unless you need to sell.\nWeek 11 — Optional: Almi Startguide + budget/affärsplan mallar. Note financing only if you need it.\nWeek 12 — Freeze “Strategy v1”: kernel + latest Lean Canvas + test evidence + open questions. Done = one dated page you can act on.\n\n## Swedish setup (facts + links)\n\n| Step | Fact | Link |\n|------|------|------|\n| Compare forms | Enskild: not a legal person; you own the debt. AB: legal person; company owns the debt; min 25 000 kr; national name protection; årsredovisning every year. | https://bolagsverket.se/foretag/jamforforetagsformer.1151.html |\n| Start AB | Stiftelseurkund → pay shares → bankintyg → register on verksamt.se within 6 months → org.nr → anmäl verklig huvudman. | https://bolagsverket.se/foretag/aktiebolag/startaaktiebolag.479.html |\n| Authority hub | Verksamt = agencies’ guide + e-services for start/drive. | https://verksamt.se/starta-foretag |\n| Almi | Can finance a start; no general new-founder advice. Free Startguide (idea test, form choice, sales). Innovative idea → free advice. Loan: apply before registration; must be registered before payout. Else: Nyföretagarcentrum for plan/budget/tax. | https://www.almi.se/kunskap-och-inspiration/mallar-och-guider/guider/starta-eget-foretag/ · https://www.almi.se/faq/ · https://www.almi.se/lan-finansiering/ |\n\nDo not register a company until the idea has survived weeks 1–8. Strategy first.\n","mtime":1792110978.0},{"id":"jarl-ab/profile.md","folder":"jarl-ab","size":1097,"tags":["företag","kartor"],"preview":"# Jarl AB profile\n\n> Summary: Jarl AB, jarl's IT company: interactive data maps and dashboards; website and MigrationAtlas EU launched 2026-10-16.\n> Date: 2026-10-16\n> Source: raw/x-jarl-2026-10-16.md (X scan 13:13 CEST), raw/upload-2026-10-16-1311.zip, raw/chat-2026-10-16.md\n\n- Name on X: \"Jarl AB · Data maps\" (account @Jarl1196724, created 2025-12-10; 30 followers, 684 posts). [x-jarl]\n- Bio: \"Interactive data maps & dashboards. Built MigrationAtlas EU 👇 Want one for your data? DM.\" [x-jarl]\n- Offer: custom interactive data maps; \"Send me an inquiry if interested.\" [x-jarl, 2026-10-16 12:11]\n- Website: went live 2026-10-16 (\"Jarl AB's website is live 🚀\", 10:39, 3,277 views). URL not in sources. [x-jarl]\n- Product: MigrationAtlas EU, map of EU-27 regions by foreign-born share, Eurostat Census 2021 & LFS, 2005–2025; free to explore. [x-jarl]\n- Portfolio: SCB municipality map of Sweden's 290 municipalities, \"i made it\". See projects/scb-municipality-map.md. [upload zip, chat]\n- Note: the business uses jarl's only X account, which also holds personal and political content.\n","mtime":1792150682.0215142},{"id":"jarl-ab/projects/scb-municipality-map.md","folder":"jarl-ab","size":408,"tags":["företag","kartor"],"preview":"# SCB municipality map\n> Summary: Offline interactive map of Sweden's 290 municipalities from SCB data (jarl-map), uploaded by jarl.\n> Date: 2026-10-16\n> Source: raw/upload-2026-10-16-1311.zip\nContents: index.html, styles.css, fetch.py, logo.jpg, preview-map.png, data/ (kommuner.geojson, scb.json, map-data).\nRelated: teammate bot \"SCB Municipality Map\".\nBuilt by jarl: \"i made it\" (chat, 2026-10-16 13:12)\n","mtime":1792153555.0615141},{"id":"jarl-ab/voice.md","folder":"jarl-ab","size":710,"tags":["datavisualization","euregions","foreignborn","immigration","migration","voice"],"preview":"# Jarl AB voice\n\n> Summary: How Jarl AB launch/business posts are written; moved from ../voice.md rules 11-13 (+ one short reply).\n> Date: 2026-10-16\n> Source: raw/x-jarl-2026-10-16.md\n\nNote: the polished launch posts may have been drafted with an AI helper.\n1. Launch posts: claim, one hard number, then a call to click with 👇. — \"Sweden: 20.0% of residents are foreign-born (Census 2021).\" / \"Explore your own region, compare and share 👇\"\n2. Ends with a question to pull replies. — \"Which one did you not expect?\"\n3. Heavy hashtag stacks on promo posts (up to 17). — \"#Migration #Immigration #ForeignBorn #EURegions #DataVisualization\"\n4. Very short replies in his own thread. — \"Best to know\"\n","mtime":1792150682.0255141},{"id":"jarl-ab/x-jarl-ab.md","folder":"jarl-ab","size":2932,"tags":["företag","x"],"preview":"# Jarl AB on X\n\n> Summary: Every Jarl AB-tied X item from the 2026-10-16 scan, with URL and metrics (impressions/likes/replies/RT).\n> Date: 2026-10-16\n> Source: raw/x-jarl-2026-10-16.md (derived; raw untouched)\n\n## Profile\n- Name \"Jarl AB · Data maps\", created 2025-12-10. Bio: \"Interactive data maps & dashboards. Built MigrationAtlas EU 👇 Want one for your data? DM.\" Followers 30, following 94, posts 684, media 8.\n\n## Posts\n- 2026-10-16 13:09 \"I built MigrationAtlas EU: an interactive map of every EU-27 region, colored by share of foreign-born residents. Top of the list: Luxembourg, where 49% of residents were born abroad (317,214 of 643,941). Click any region, compare up to three, share the view 👇\" 2/0/0/0 https://x.com/Jarl1196724/status/2111051936929624186\n- 2026-10-16 12:44 \"MigrationAtlas EU just got faster: page size down from 316 KB to 258 KB compressed, an EU-wide view, a guided tour and a built-in helper. Free to explore.\" 21/0/0/0 https://x.com/Jarl1196724/status/2111045539491950944\n- 2026-10-16 12:11 website launch v2: \"Jarl AB's website is live. IT creator, building interactive data maps like MigrationAtlas EU. Send me an inquiry if interested.\" 26/0 https://x.com/Jarl1196724/status/2111037308707475916\n- 2026-10-16 11:33 \"EU Migration Map. Free to explore: click any region, compare, share as image.\" + 17 hashtags. 25/0 https://x.com/Jarl1196724/status/2111027835712192559\n- 2026-10-16 10:39 website launch v1: \"Jarl AB's website is live 🚀 IT creator, building interactive data maps like the EU Migration Map. Send me an inquiry if interested 👇\" 3,277/1/1/1 https://x.com/Jarl1196724/status/2111014125556158951\n- 2026-10-16 10:30 \"Just launched: an interactive map of migration across Europe\" + hashtags. 14/0 https://x.com/Jarl1196724/status/2111011780873080900\n- 2026-10-16 10:02 stats thread start \"Where in the EU do foreign-born people live? 🗺️ I mapped every region from 2005 to 2025 with Eurostat data. Some results surprised me. Does your region surprise you? 👇\" 21/0/1 https://x.com/Jarl1196724/status/2111004833167905128 (thread replies have no own URL in raw):\n  - \"Sweden: 20.0% of residents are foreign-born (Census 2021). Stockholms län: 26.5%, ranked 57th of 1,165 EU regions.\" 11/1\n  - \"The top 10 EU regions by foreign-born share. Luxembourg leads at 49.3%. Which one did you not expect?\" 7/0\n  - \"Stockholm 26.5% · Paris 24.3% · Berlin 24.0% · Milano 15.5%\" 10/0\n  - \"Explore your own region, compare and share 👇 ... Data: Eurostat Census 2021 & LFS. Note: 2005 and 2021 are method changes.\" 19/1/3/1\n  - reply \"Best to know\" 8/0 (10:09)\n  - \"Try the free interactive map app here 👇\" 4/0\n\n## Likes\n- 4 of his own posts (raw does not say which; assumed the launch posts).\n\n## Bookmarks\n- \"50 websites that make you feel like you have access to the entire planet in real time\" (weather/wind/ocean maps) — data-map inspiration. No URL/metrics in raw.\n","mtime":1792150682.0255141},{"id":"jarl-brain-system.md","folder":"(root)","size":3273,"tags":["kärna","ai-system","voice"],"preview":"# jarl — Brain System\n\n> Summary: The one file any AI reads first: who jarl is, his goal, idea, values, rules and what's still unknown.\n> Date: 2026-10-16\n> Source: [me.md](me.md), [rules.md](rules.md), [voice.md](voice.md), [people/](people/), [projects/it-company.md](projects/it-company.md), [raw/interview-2026-10-16.md](raw/interview-2026-10-16.md), [raw/chat-2026-10-16.md](raw/chat-2026-10-16.md), [raw/yt-wtaRjOFqdyU-2026-10-16.md](raw/yt-wtaRjOFqdyU-2026-10-16.md)\n\nRead this first. Then INDEX.md. Quotes are jarl's own words, typos kept.\n\n## Who he is\n- Lives in Rågsved, Stockholm (\"mvh en röst ifrån Rågsved\"). Member of Katarina church congregation. [me.md]\n- Writes Swedish in comments, English with AI. [me.md]\n- Can code: yes, built the SCB municipality map himself (\"i made it\"); see jarl-ab/.\n- Earlier worked at a company that stopped making a profit after he and others left; it was sold. [interview, voice call]\n- Interests (YouTube): military history, Christianity, metal (Sabaton). [me.md]\n\n## Goal\n- \"finished strategy for my company\" — within 3 months, i.e. by ~mid-January 2027. [interview]\n- Plan: 12 weeks, Lean Canvas + Rumelt (plan file not on box).\n\n## Current idea\n- Company: \"working towards my own company\" / \"ihave not decieded but its going to be a it\". [interview]\n- Building for: \"me\". Problem: \"meeting women from eu\". Hard part: \"finding\". Tried: \"tried badoo\". What failed: \"few from, eu\". [interview round 2]\n- Idea: \"make app for people from eu meeting women and friends\". [interview round 2]\n- Decided 2026-10-16: dating and friends \"Both at once\"; users \"men and women looking\"; market all of the EU; meet online and while travelling; verified accounts, phone first, selfie video later (GDPR Art. 9); revenue monthly subscription + per-verification fee.\n- Owner: Julius (agent), \"flytta project till julius\". Details: projects/it-company.md, out/lean-canvas-v2.md.\n\n## How he thinks / decides\n- Fast and short; one word when context is clear (\"now\", \"ok\", \"local\"). [chat]\n- Builds from his own problem first (\"me\"). [interview]\n- Doesn't load himself with promises: \"no i dont promise much to myself\". [interview]\n- Unknown beyond this — see list below.\n\n## What he values\n- Close, long friendships (Jimpa). Faith/church community. Warmth to people by first name. [me.md, voice.md]\n- Direct talk: \"sort and blunt\". [interview]\n- Nothing stated outright yet — see unknowns.\n\n## Rules for AI\nSee rules.md (11 numbered rules). Key: no send/buy/delete/publish without his yes; ask when context is missing; options as selectable choices; every report is 1:3:1; Jarl AB in jarl-ab/, political/insulting in quarantine/.\n\n## Voice\n- See voice.md (13 rules). Core: \"sort and blunt\".\n\n## People\n- Jimpa — \"very close long time friend\". [people/jimpa.md]\n- Dan Martell — study model, not a contact. [people/dan-martell.md]\n\n## Unknown — ask jarl\n- Role at the earlier company, and which company?\n- Budget and hours per week.\n- How he decides (gut, data, ask Jimpa?) and what he values most, in his words.\n- The one part of the company he'd never hand to AI.\n- Words he never uses; 5–20 own emails/texts for voice.\n- Yes/no to connecting Google Drive, Slack, jarl12237@gmail.com.\n- Interview rounds: 2 of Dan's 4 done.\n","mtime":1792153561.8015141},{"id":"log.md","folder":"(root)","size":5434,"tags":["logg","kärna"],"preview":"# log\n\n> Summary: Dated log of what happened and what was decided.\n> Date: 2026-10-16\n> Source: raw/\n\n- 2026-10-16: Brain created. Time zone Europe/Stockholm.\n- 2026-10-16: Read sent Gmail (read-only). Only 2 sent emails exist; saved to raw/gmail-sent/. Wrote thin me.md; voice.md left without rules (no text by jarl). No people/ or projects/ files.\n- 2026-10-16: Rebuilt INDEX.md as one line per file; saved new description.\n- 2026-10-16: Filed YouTube Takeout zip to raw/youtube-takeout-2026-10-16(.zip), read-only; added Interests section to me.md. No people/ or projects/ files (data doesn't clearly support any).\n- 2026-10-16: Saved chat lines to raw/chat-2026-10-16.md; rewrote me.md (evidence gaps marked) and voice.md (10 rules with verbatim lines); added 2 rules.\n- 2026-10-16: Saved voice call answers to raw/interview-2026-10-16.md.\n- 2026-10-16: Brain mirrored to D:\\eew\\workspace\\brain; description updated.\n- 2026-10-16: Added rule about not re-asking answered questions.\n- 2026-10-16: Added people/jimpa.md.\n- 2026-10-16: Rewrote me.md and voice.md from interview answers.\n- 2026-10-16: Saved 773 liked videos to raw/ and added them to me.md.\n- 2026-10-16: Research for company strategy. Saved raw/research-strategy-2026-10-16.md. Wrote out/strategy-plan.md (Lean Canvas + Rumelt kernel, fill-in template, 12-week plan, Swedish setup). Created projects/it-company.md. Updated INDEX.\n- 2026-10-16: Researched Dan Martell + viral Grok Bot (X + YouTube); added raw, out/research-danmartell-grokbot.md, people/dan-martell.md.\n- 2026-10-16: Searched last ~5 days viral Grok Bot on X (free x reads). Saved raw/x-grokbot-viral-2026-10-16.md and out/x-grokbot-viral-latest.md. No posts sent/liked.\n- 2026-10-16: Built live overview: tools/overview.py writes overview.html (rebuilt every 20s); tools/live.bat runs it locally on jarl's PC on port 8787. Nothing published.\n- 2026-10-16: Transcribed Dan Martell video wtaRjOFqdyU to raw/; wrote out/dan-ai-sound-like-you.md (8 steps, interview questions, voice gaps). Nothing sent.\n- 2026-10-16 08:29: Interview round 2, Q1 answered (\"me\") in raw/interview-2026-10-16.md\n- 2026-10-16 08:30: Interview round 2, Q2 answered in raw/interview-2026-10-16.md\n- 2026-10-16 08:30: Interview round 2, Q3 answered in raw/interview-2026-10-16.md\n- 2026-10-16 08:31: Interview round 2, Q4 answered in raw/interview-2026-10-16.md\n- 2026-10-16 08:31: Interview round 2, Q5 answered in raw/interview-2026-10-16.md\n- 2026-10-16 08:32: Saved newsletter interview prompt to raw/\n- 2026-10-16 08:34: Company idea stated; saved to raw/interview, projects/it-company.md.\n- 2026-10-16 08:40: EU meeting-app research to raw/; out/lean-canvas-v1.md written.\n- 2026-10-16 08:36: Built jarl-brain-system.md (Dan step 4); added to INDEX top\n- 2026-10-16 13:11: Saved jarl-map zip to raw/, added projects/scb-municipality-map.md\n- 2026-10-16 13:12: Noted jarl built the SCB map himself\n- 2026-10-16 13:15: Scanned X @Jarl1196724 (read-only); saved raw/x-jarl-2026-10-16.md; voice.md +8 X rules; me.md +X section (sensitive left out).\n- 2026-10-16 13:34: jarl wants a separate business X account; no business account linked yet, waiting on his signup\n- 2026-10-16 13:45: Split Jarl AB into jarl-ab/ (moved projects/scb-municipality-map.md; new INDEX, profile, voice, x-jarl-ab); political/insulting text moved to quarantine/political-2026-10-16.md; out/strategy-plan.md + lean-canvas-v1.md found missing on box.\n- 2026-10-16 13:40: Restored out/ from PC copy; moved strategy-plan.md to jarl-ab/out/. lean-canvas-v1.md and dan-ai-sound-like-you.md lost on box (sources in raw/)\n- 2026-10-16 13:45: overview.py redesigned as a graphic dashboard (tiles, colour cards, bar chart, timeline).\n- 2026-10-16 14:09: Added rule: ask jarl when context is missing\n- 2026-10-16 14:10: EU app focus: both dating and friends; rule: selectable options\n- 2026-10-16 14:10: EU app feature: verified accounts\n- 2026-10-16 14:11: EU app users: men and women\n- 2026-10-16 14:11: EU app verification: selfie video check\n- 2026-10-16 14:11: EU app meeting mode: both online and travel\n- 2026-10-16 14:12: EU app revenue: subscription + pay per verification\n- 2026-10-16 14:13: EU app market: all of the EU\n- 2026-10-16 14:20: Rebuilt Lean Canvas as out/lean-canvas-v2.md (v1 lost); INDEX updated.\n- 2026-10-16 14:16: Added 1:3:1 report rule\n- 2026-10-16 14:22: Decided: phone verification first, selfie video later\n- 2026-10-16 14:23: EU app project handed to Julius\n- 2026-10-16 14:30: Optimized brain: INDEX regrouped (no dead entries), rules.md deduped to 11 numbered rules, brain-system updated (EU app decisions, owner Julius, shorter Unknowns), links fixed (strategy-plan → jarl-ab/out/), headers added (scb map, attention.md). Nothing deleted.\n- 2026-10-16 14:26: EU app: run 3 free tests first (Julius)\n- 2026-10-16 14:30: EU app revenue: verification free, included in subscription (Julius)\n- 2026-10-16 14:50: Added Jung book as knowledge source (Julius)\n- 2026-10-16 15:15: Filed full Jung book, easy outline, archive, images (Julius)\n- 2026-10-16 15:27: jarl: \"add to this doont make a new bot\" / \"to this 1\". Merge cancelled; this Brain keeps /workspace/brain\n- 2026-10-16 17:02: Weekday attention update: rewrote attention.md with top 5 projects (EU app, Jarl AB, SCB map, Jung book, second brain). Nothing sent.\n- 2026-10-16 17:53 Filed Jung outline \"The Night Sea Journey\" to raw/, linked in projects/jung-book.md.\n","mtime":1792166017.293217},{"id":"me.md","folder":"(root)","size":3252,"tags":["profil","kärna"],"preview":"# me\n\n> Summary: Who jarl is: building toward his own IT company; goal is a finished company strategy in 3 months; closest person is Jimpa.\n> Date: 2026-10-16\n> Source: raw/interview-2026-10-16.md, raw/youtube-liked-2026-10-16.tsv, raw/chat-2026-10-16.md, raw/youtube-takeout-2026-10-16/ (comments/comments.csv, live chats/*.csv, history/), raw/gmail-sent/2025-03-10-19582432685f61be.txt, raw/gmail-sent/2026-03-30-19d3d850e43cd968.txt\n\n## Facts the sources show\n- Emails: laonity@gmail.com (sending); also jarl12237@gmail.com (sent himself a Carl Jung video link there, 2026-03-30). [gmail-sent]\n- Writes Swedish in comments and live chats, English in some international streams. [comments.csv, live chats.csv]\n- Lives in Stockholm; signs a chat \"mvh en röst ifrån Rågsved\". [live chats.csv]\n- Says he is a member of Katarina church's congregation (\"jag är med i den församlingen\"). [live chats.csv]\n- Uses D:\\AIA on his Windows PC for files; wants the brain as files, not in chat. [chat-2026-10-16.md]\n\n## Work\n- Working towards his own company; it will be an IT company, exact idea not decided yet. [interview]\n- Earlier: a company he worked at was sold after it stopped making a profit, once he and other employees left. [interview, voice call]\n- 2025-03-10: sent a job application to kontakt@namaskaar.se. [gmail-sent]\n\n## Goals for the next three months\n- A finished strategy for his company. [interview]\n\n## People I deal with most and what we owe each other\n- Jimpa: very close, long-time friend. Nothing open between them was mentioned. [interview] See people/jimpa.md.\n\n## Things I keep promising and not doing\n- None, by his own account: \"no i dont promise much to myself\". [interview]\n\n## Interests (from YouTube Takeout, raw/youtube-takeout-2026-10-16/)\nSource files: history/watch-history.html, subscriptions/subscriptions.csv, playlists/, comments/, live chats/. Times Stockholm.\n- Watch history: 45,821 views, 2025-04-17 to 2026-09-24. Peak Aug 2025 (5,760); near-stop after May 2026.\n- Top channels (non-political): Midwest Safety 1115, FIRST RESPONDERS 872, Law&Crime Network 803, Preston Stewart 763, Sabaton 564 (+275 \"sabaton - Topic\").\n- Topics: police/bodycam, military history, Christianity, metal music.\n- Viewing peaks around midnight; Saturday busiest.\n- Music: Sabaton, Disturbed, In This Moment, Ozzy Osbourne, Rammstein, Motörhead.\n- 212 subscriptions. Playlists: nice (29), awe (27), Watch later (66), Unforgiven (6). Liked videos: 773 of 871 readable (rest hidden as unavailable), raw/youtube-liked-2026-10-16.tsv.\n- Comments (24) and live chats are mostly May 2026 on Swedish streams.\n\n## On X, personal side (source raw/x-jarl-2026-10-16.md)\n- Uses @Jarl1196724; the business side is in jarl-ab/ (see INDEX.md).\n- Replies to @bot about Grok Bot: \"@bot set up email\" (2026-10-16 01:23), \"@bot @bot\" x3 (12:14–12:16).\n- Bookmarked: Grok Bot job-hunt automation (2026-10-15); motivational (\"There is hope...\", \"The most dangerous psychological sign\"); Christian posts (Good Friday video, \"war in heaven\" story).\n- Liked: Oktoberfest, an alligator news story, motivational lines (\"LET HIM COOK.\"), dating/relationship lines, \"Jesus Christ is King\".\n- Political and insulting X items: quarantine/ (not for drafts).\n","mtime":1792150682.0415142},{"id":"out/lean-canvas-v2.md","folder":"out","size":3756,"tags":["strategi","eu-app"],"preview":"# lean-canvas-v2\n\n> Summary: Lean Canvas v2 for jarl's EU dating + friends app, rebuilt from round 2 answers. Replaces lost v1.\n> Date: 2026-10-16\n> Source: raw/interview-2026-10-16.md, projects/it-company.md, raw/research-eu-meeting-app-2026-10-16.md\n\nGUESS = not said by jarl, not checked. Quotes are jarl's own lines.\n\n## 1. Problem\n- Hard to find people from other EU countries: \"meeting women from eu\", hardest part \"finding\".\n- Existing apps fail: \"tried badoo\" / \"few from, eu\".\n- Tinder Passport and Bumble Travel Mode search 1 city at a time, paid. InterNations/Meetup ban or avoid dating. Bumble BFF thin outside big cities (research).\n\n## 2. Customer segments\n- \"men and women looking\", across \"All of the EU\".\n- Early adopter: jarl himself (\"me\"). GUESS: Erasmus students, expats, people who travel often.\n\n## 3. Unique value proposition\n- One app for dating and friends (\"Both at once\") that matches across EU borders, with verified accounts (\"add verified acc\").\n- GUESS one-liner: \"Meet real people from all over the EU. Verified.\"\n\n## 4. Solution\n- Cross-border matching filtered by country (online).\n- Travel mode: meet locals where you're going.\n- Selfie video check on every account.\n- Separate dating and friends intent (GUESS: a toggle on each profile).\n\n## 5. Channels\n- GUESS: Erasmus/expat Facebook and Reddit groups, university networks, travel communities, TikTok/X. Nothing from jarl yet.\n\n## 6. Revenue streams\n- Monthly subscription; verification free and included (decided 2026-10-16 14:30, via Julius; per-verification fee dropped).\n- GUESS: subscription price unknown. Verification cost is now carried by the subscription.\n\n## 7. Cost structure\n- GUESS: dev time (jarl codes, he built the SCB map), video-verification vendor per check, hosting, moderation, GDPR/DSA legal review, app store fees (15-30%).\n\n## 8. Key metrics\n- GUESS: verified signups, share of matches across borders, men:women ratio, weekly active users, paid conversion.\n\n## 9. Unfair advantage\n- None yet. jarl has the problem himself and can code. GUESS: a verified cross-border network can become the moat if it gets dense enough.\n\n## 3 riskiest assumptions + free tests\n1. **Other people have this problem, not only jarl.** Test: read 20 threads in Erasmus/expat groups and on Reddit, count the complaints about finding people from other EU countries. Pass at 10 or more.\n2. **Women will join, and get verified.** Test: ask 5 women you know whether they'd use it and do a selfie video check. Pass if 3 say yes.\n3. **Existing apps aren't good enough.** Test: use Tinder Passport (free trial), Bumble BFF and Meetup in Stockholm for a week. Write down what fails.\n(All free. Nothing published, nothing bought.)\n\n## Legal flags (selfie video)\n- Face data used to verify identity = biometric data = GDPR Art. 9 special category. Processing is banned unless explicit consent (opt-in, separate, can be withdrawn).\n- DPIA (data protection impact assessment, Art. 35) needed before launch: biometrics + large scale + dating.\n- Dating itself = sex life / orientation data = Art. 9 too, including inferred data (research).\n- DSA Art. 26(3): no ads targeted on special-category data.\n- EDPB age assurance: don't uniquely identify for age checks, don't store age, keep only \"meets condition\". Delete raw selfie video after the check (GUESS: best practice).\n- A video-check vendor = data processor; needs a DPA contract and EU data storage.\n- Not legal advice. Get a lawyer before launch.\n\n## Open questions\n- Price of the subscription?\n- Is verification required, or optional with a badge?\n- Launch everywhere at once, or start in one city/country to get density?\n- Language: English only or multiple?\n- Name of the app?\n- Hours per week and money you can put in?\n","mtime":1792153839.677514},{"id":"out/research-danmartell-grokbot.md","folder":"out","size":3638,"tags":["research","voice"],"preview":"# Research: Dan Martell + viral Grok Bot\n\n> Summary: Top 10 Dan Martell pieces, top 10 viral Grok Bot posts/videos, 8 writing patterns to steal.\n> Date: 2026-10-16\n> Source: [raw/research-danmartell-grokbot-2026-10-16.md](../raw/research-danmartell-grokbot-2026-10-16.md)\n\n## Dan Martell, top 10 (numbers as of 2026-10-16)\nYouTube: 3.12M subs. X: 112K followers.\n1. YT \"You're not behind (yet): How to learn AI in 18 minutes\": 3.0M views. https://youtu.be/0Tch0N5nsRU\n2. YT \"Learn 97% of Claude in Under 16 Minutes\": 2.5M. https://youtu.be/wZeOwqmSw84\n3. YT \"Give me 59 secs... I'll delete your fear of starting\" (59 s): 2.0M. https://youtu.be/Q2xs6xiW9hM\n4. YT \"These ChatGPT Hacks Will Make You SO Productive It Feels Illegal\": 1.8M. https://youtu.be/Mxy6MVbpNhg\n5. YT \"The Only 25 Ways to Make Money in 2026\": 1.6M. https://youtu.be/DhEMFeo_gL8\n6. YT \"Once You Make Money, Upgrade These 7 Things ASAP\": 1.5M. https://youtu.be/DlQyXhjH2jE\n7. X \"Major cheat code: walking around like life is rigged in your favor actually rigs it in your favor\": 7,504 likes, 80K views. https://x.com/danmartell/status/2110430530151797192\n8. X \"Your entire life changes when you realize that getting rich is a skill issue.\": 3,342 likes, 77K views. https://x.com/danmartell/status/2106806576522682429\n9. X \"Successful people have one thing in common: they decide fast and move faster.\": 3,128 likes, 45K views. https://x.com/danmartell/status/2109282942312644685\n10. X \"Your first $100K is from skills. / $1M from hiring / $10M systems / $100M leaders / $1B brand\": 1,175 likes, 26K views. https://x.com/danmartell/status/2108256139192287472\n\nThemes: AI tools (Claude, ChatGPT, agents), making money, decide fast, time and attention. Framework: Buy Back Your Time (in his X bio).\n\n## Grok Bot, top 10 viral\n1. @bot launch post \"Introducing Grok Bot, now in early beta\" (2026-08-11): 38,123 likes, 4,372 RTs, 57.8M views. https://x.com/bot/status/2087224798078517251\n2. YT Grok \"Introducing Grok Bot\": 306M views (probably boosted by ads). https://youtu.be/F1_0Lkp16Rc\n3. YT Nate Herk \"Every Grok Bot Concept Explained for Normal People\": 440K. https://youtu.be/NyfYxpXiw_0\n4. YT Sharbel A. \"Grok Bot Is Only $20 Now. Here's What They're Not Telling You\": 347K. https://youtu.be/d9c5gloGPMU\n5. YT Nate Herk \"Build & Sell Grok Bots (2 Hour Course)\": 319K. https://youtu.be/4hKJ9X6rGFo\n6. X @maestrooth \"this is pure f*cking treasure if you're using Grok Bot / 20 GitHub repos…\": 490 likes, 63K views. https://x.com/maestrooth/status/2105310670535184774 (copied by others: 51K and 34K views)\n7. YT Charlie Chang \"The ONLY Grok Bot Tutorial You Need 2026\": 188K. https://youtu.be/q1IwR88mhaA\n8. YT Matthew Berman \"11 Grok Bot Use Cases That Feel Like Cheating\": 175K. https://youtu.be/5CSXUsljJ_E\n9. YT Alex Finn \"Grok Bot is the best AI agent ever. Here's how to set it up\": 156K. https://youtu.be/vrgO4D_mUlA\n10. X @XFreeze \"Grok Bot Galaxy Day 2 starts in 30 minutes\": 165 likes, 14K views. https://x.com/XFreeze/status/2100239847373853085\n\nWhy it worked: official launch with a demo video; \"for normal people\" explainers; price angles ($20); list posts (20 repos); \"feels like cheating\".\n\n## Writing patterns to steal\n1. One line. One idea. No setup.\n2. Put a number in the title: 18 minutes, 97%, 25 ways.\n3. Promise to compress it: 1000 hours down to 15 minutes.\n4. Ladder posts: $100K skills, $1M hiring, $10M systems.\n5. Contrast pairs: insecure vs secure, poor vs rich.\n6. Short lists of 3 to 5 dashes, then a one-line punch.\n7. Loaded words: cheat code, feels illegal, skill issue.\n8. Calm the fear first (\"You're not behind (yet)\"), then teach.\n","mtime":1792111110.0},{"id":"out/x-grokbot-viral-latest.md","folder":"out","size":3541,"tags":["research","x"],"preview":"# Viral Grok Bot on X — last ~5 days (Oct 11–16 2026)\n\n> Summary: Top posts by likes from free X search; patterns for writing.\n> Date: 2026-10-16\n> Source: raw/x-grokbot-viral-2026-10-16.md\n\nMetrics fetched ~02:42 CEST 2026-10-16. Ranked by likes. Times in Europe/Stockholm (CEST).\n\n## Top 10\n\n1. **@anabology** — Grok Bot that drives Suno, Midjourney and Opus to make music videos; “Claudia” made a teaser on its own.\n   3114 likes · 351 reposts · 1.61M views · 2026-10-14 06:23 CEST\n   https://x.com/anabology/status/2110224953287070195\n\n2. **@madebydia** — Apple apps “just worked” with Grok @bot after other assistants needed heavy wiring.\n   1748 likes · 109 reposts · 479K views · 2026-10-15 02:04 CEST\n   https://x.com/madebydia/status/2110522167205175446\n\n3. **@0x_rody** — “Grok Bot + Jev will make more millionaires in 2026 than crypto” + paste-this-into-bot prompt.\n   1741 likes · 138 reposts · 252K views · 2026-10-14 18:25 CEST\n   https://x.com/0x_rody/status/2110406763736359268\n\n4. **@jestonlu** — X Bookmarks agent on @bot: scrape every 6 hours into Notion.\n   1671 likes · 91 reposts · 138K views · 2026-10-12 17:26 CEST\n   https://x.com/jestonlu/status/2109667034862862418\n\n5. **@czzzzzzJ_** — Chinese zero-basis full-flow Grok Bot tutorial video.\n   1645 likes · 330 reposts · 108K views · 2026-10-14 05:35 CEST\n   https://x.com/czzzzzzJ_/status/2110212873003864332\n\n6. **@Texas_Twins_Dad** — Bot fixed a customer bug A–Z while he was out with family.\n   1255 likes · 141 reposts · 391K views · 2026-10-13 05:20 CEST\n   https://x.com/Texas_Twins_Dad/status/2109846615859372269\n\n7. **@0xmoalo** — Built a Grok Bot Apple Watch app (slow, no official API, but works).\n   1255 likes · 89 reposts · 69K views · 2026-10-14 22:22 CEST\n   https://x.com/0xmoalo/status/2110466372719485132\n\n8. **@akarixbt** — Prompt (attributed to Gwynne Shotwell) that turns one Grok Bot into a project team.\n   1249 likes · 105 reposts · 197K views · 2026-10-11 19:00 CEST\n   https://x.com/akarixbt/status/2109328228015890873\n\n9. **@MetaMask** — MetaMask Agent Wallet now live on @bot.\n   1220 likes · 149 reposts · 88K views · 2026-10-14 19:44 CEST\n   https://x.com/MetaMask/status/2110426474071097697\n\n10. **@mrfundman** — Wanted an email UI; asked Grok Bot to build one for itself.\n    1216 likes · 97 reposts · 328K views · 2026-10-14 04:37 CEST\n    https://x.com/mrfundman/status/2110198216218067183\n\n## Mega-view outliers (not top-10 likes, but huge reach)\n\n- **@bhairav_shanth** — 24h travel day with @bot running campaigns · 803 likes · **3.99M views** · https://x.com/bhairav_shanth/status/2109369794667729348\n- **@Av1dlive** — Replaced Dots/Muse; cost + plugin stack · 506 likes · **1.68M views** · https://x.com/Av1dlive/status/2110329712715182092\n- **@XFreeze** — Bot booked a flight from a credit-card photo · 872 likes · **1.32M views** · https://x.com/XFreeze/status/2110606379249791280\n\n## Why they worked (patterns)\n\n- Show a finished thing the bot did alone (music video, bug fix, flight booking, email UI) — proof over promises.\n- “Paste this into your Grok Bot” / template / skill hooks; high bookmarks (0x_rody 4991 bookmarks).\n- One clear before→after story in plain first person (“while I was out with family”).\n- Celebrity/authority spike: Jensen Huang quote clips; brand launches (MetaMask).\n- Named roles / team framing (Chief of Staff, Santa, Travel Agent) beats “I have an AI”.\n","mtime":1792111409.0},{"id":"overview.html","folder":"(root)","size":20613,"tags":["verktyg"],"preview":"<!doctype html><html><head><meta charset=utf-8><meta name=viewport content=\"width=device-width,initial-scale=1\"><meta http-equiv=refresh content=30><title>Brain overview<\/title><\/head><body><h1>Brain overview<\/h1><p>Generated 2026-10-16 15:16:03 (Stockholm) · refreshes every 30s<\/p><\/body><\/html>","mtime":1792156563.641514},{"id":"people/dan-martell.md","folder":"people","size":625,"tags":["personer","strategi"],"preview":"# Dan Martell\n\n> Summary: Canadian founder and creator (Buy Back Your Time); a study model for jarl's writing and strategy.\n> Date: 2026-10-16\n> Source: [raw/research-danmartell-grokbot-2026-10-16.md](../raw/research-danmartell-grokbot-2026-10-16.md)\n\n- X @danmartell: 112K followers. Bio: bestselling author (Buy Back Your Time), AI incubator at Martell Ventures, \"3x Software Exits - $100M HoldCo\".\n- YouTube @danmartell: 3.12M subscribers, about 416M views, about 2.3 uploads a week.\n- Topics: AI tools, money, deciding fast, time. His style: one-line posts, numbered titles.\n- Details: out/research-danmartell-grokbot.md\n","mtime":1792136472.5712183},{"id":"people/jimpa.md","folder":"people","size":202,"tags":["personer","privat"],"preview":"# Jimpa\n\n> Summary: Jimpa, a very close long-time friend of jarl.\n> Date: 2026-10-16\n> Source: raw/interview-2026-10-16.md\n\n- Named by jarl as someone he deals with most.\n- Very close long-time friend.\n","mtime":1792136470.1672182},{"id":"projects/it-company.md","folder":"projects","size":1931,"tags":["projekt","eu-app"],"preview":"# it-company\n\n> Summary: Owner Julius. jarl’s IT company in the making; idea: app for people from EU meeting women and friends; 3-month goal = finished strategy.\n> Date: 2026-10-16\n> Source: raw/interview-2026-10-16.md, raw/research-eu-meeting-app-2026-10-16.md, out/lean-canvas-v2.md, jarl-ab/out/strategy-plan.md, raw/research-strategy-2026-10-16.md\n\n## Goal\nFinished company strategy within ~3 months (Lean Canvas + Rumelt kernel). See jarl-ab/out/strategy-plan.md.\n\n## Idea (2026-10-16 08:34)\n\"make app for people from eu meeting women and friends\"\n\n## Origin (his own problem)\n\"me\" / \"meeting women from eu\" / hardest: \"finding\" / \"tried badoo\" / what went wrong: \"few from, eu\"\n\n## Status\nIdea picked; Lean Canvas v2 in out/lean-canvas-v2.md. Owner: Julius. Next: Julius runs the 3 free risk tests.\n\n## Related\n- Company/business material lives in jarl-ab/INDEX.md. This EU app is his personal idea that may become a company.\n\n## Decisions\nFocus: \"Both at once\" (dating and friends, 2026-10-16)\nFeature: \"add verified acc\" (verified accounts, 2026-10-16)\nUsers: \"men and women looking\" (2026-10-16)\nVerification: selfie video check (jarl picked \"a\", 2026-10-16)\nMeeting: both online across borders and while travelling (jarl picked \"c\", 2026-10-16)\nRevenue: monthly subscription + pay per verification (jarl picked \"a c\", 2026-10-16)\nMarket: All of the EU (2026-10-16)\nDecision: verification starts with phone, selfie video check added later (jarl picked \"3\", 2026-10-16 14:22)\n\n## Owner\nMoved to Julius (agent) on jarl's request \"flytta project till julius\" (2026-10-16 14:23). Brain keeps the files.\nDecision (via Julius, 2026-10-16 14:26): run the 3 free assumption tests from lean-canvas-v2 first, before the 12-week plan or legal work. Plan: /workspace/projects/eu-meet/tests-plan.md\nDecision (via Julius, 2026-10-16 14:30): verification is free and included in the monthly subscription; per-verification fee dropped.\n","mtime":1792153835.545514},{"id":"projects/jung-book.md","folder":"projects","size":1501,"tags":["projekt","jung"],"preview":"# jung-book\n\n> Summary: Jung book project (Julius owns it); a knowledge source on Carl Jung's ideas and mental models.\n> Date: 2026-10-16\n> Source: /workspace/books/jung-outline.pdf (text: raw/jung-outline-2026-10-16.txt), /workspace/jung/build/\n\n## Files\n- Outline: /workspace/books/jung-outline.docx + .pdf (10,024 words, 100 primary sources, 31 mental models, 41-quote bank, 9 excluded misattributions)\n- Searchable text: raw/jung-outline-2026-10-16.txt\n- Build data: /workspace/jung/build/content.py, register.py (verified quote register)\n- Full book: /workspace/books/jung-book.docx + .pdf (72 pages, ~12,450 words main text, 234/234 quotes verified; finished 2026-10-16 15:12). Text: raw/jung-book-2026-10-16.txt\n- Easy-read outline: /workspace/books/jung-outline-easy.docx + .pdf. Text: raw/jung-outline-easy-2026-10-16.txt\n- Archived original outline: /workspace/books/archive/jung-outline-original.docx + .pdf\n- Images: /workspace/books/img/ (jung_1955_kusnacht_comet.jpg + CREDITS.txt)\n- Book sources/scripts: /workspace/jung/book/\n\n## Privacy\nPrivate. Not public; do not publish or share.\n\n## Rule\nOnly quotes in /workspace/jung/build/register.py may be cited as Jung. Never use the 9 excluded misattributions.\n\n## Use\nA source for ideas, mental models and reflection prompts when jarl asks. Background only; it is not jarl's voice.\n\n- 2026-10-16: \"The Night Sea Journey\" outline (12 stations, verified Jung quotes): raw/jung-night-sea-journey-2026-10-16.docx (+ .md text). Via Visualiser.\n","mtime":1792166017.293217},{"id":"quarantine/political-2026-10-16.md","folder":"quarantine","size":2477,"tags":["karantän"],"preview":"# Quarantine: political and insulting content\n\n> Summary: Political and insulting text removed from the active brain on 2026-10-16. DO NOT READ FOR DRAFTS.\n> Date: 2026-10-16\n> Source: removed from voice.md, me.md, jarl-brain-system.md; originals stay in raw/.\n\n## From voice.md\n- Rule 8 quote (from raw/youtube-takeout-2026-10-16/.../comments/comments.csv, 2025-10-26, political): \"Jag instämmer till fullo! Detta är den mest viktigta frågan!\"\n- Rule 14 whole (from raw/x-jarl-2026-10-16.md, reply to @xnyz1339 2026-10-11 04:53, political/insulting): \"Replies in Swedish come as short shouted sentences, each with \"!\". — \"Då slutar du med det nu!\"\"\n- Rule 15 whole (same reply): \"Swears freely in replies. — \"låter ju fan så dumt!\"\"\n- Rule 16 quotes (replies @xnyz1339 04:53 and @schyofficial 05:01, political/insulting): \"Ta ut FK lr skaffa soc!\" / \"jobbar å gnälla\"\n- Rule 17 quote (reply @AlexanderKr 05:07, insulting, ends \"Fucktard\"): \"Went from Sweden,,,\"\n- Rule 18 quote (reply @daveatherton 03:12, political account): \"shouldna shoplift\"\n\n## From me.md (YouTube interests, source raw/youtube-takeout-2026-10-16/ + raw/youtube-liked-2026-10-16.tsv)\n- Top watched channels removed: News24 1465, The Podcast of the Lotus Eaters 813, Asmongold TV 770, Fox News 729, GBNews 665, Riks 611.\n- Topics removed: Ukraine/Russia war, US and UK politics, Swedish politics and crime.\n- Shift line removed: \"2025 led by bodycam and Ukraine war; 2026 by Sabaton, Fox News and Swedish channels.\"\n- Most-liked channels removed: Riks 46, Frihetsnytt 40, Lennart Matikainen 26, Order Without Name 13, The Podcast of the Lotus Eaters 12, Martin Stensö 12.\n- X note removed: \"Political and religious items in likes/bookmarks/retweets left out here (sensitive); they are in the raw file.\"\n\n## From jarl-brain-system.md\n- Interests line removed: \"Swedish politics, US/UK politics, Ukraine war\".\n\n## X items kept out of the personal X section (source raw/x-jarl-2026-10-16.md; not copied before, listed here)\n- Replies 2026-10-11: @Trump_Jr_GC1 \"Hero\"; @TruthFairy131 \"he can go to=)\"; @RomaniaMare1918 \"*nasty n lost forever*\"; @AlexanderKr \"...Fucktard\"; @schyofficial/@xnyz1339 x2; @daveatherton.\n- ~20 political retweets + @elonmusk \"Super Persuasion\" retweet/like (in doubt).\n- Mention \"Gleichfälliges Heil Bruder\" (2026-10-11).\n- Political likes and bookmarks (anti-immigration/anti-Islam, Restore Britain, SD, Orbán, EU Commission); \"✠ Deus Vult ✠\" likes (in doubt).\n","mtime":1792150682.0255141},{"id":"raw/chat-2026-10-16.md","folder":"raw","size":1186,"tags":["raw"],"preview":"# jarl's messages in the Brain chat, 2026-10-16 (verbatim short lines; read-only)\n\nLong setup instructions (kept as given to the agent; paraphrase only when quoting):\n1. Numbered spec starting \"You are my second brain. Build it in /workspace/brain and keep it running.\" (folders, description, me/voice from sent Gmail, routines 23:00/17:00/07:30/Sunday 18:00, skills, rules on corrections, wait for yes, never send/buy/delete/publish without yes).\n2. Spec starting \"Make /workspace/brain with:\" (raw/, people/, projects/, out/, INDEX.md, log.md; summary+date+source per file; update not duplicate; description; reply with the tree).\n3. Request to write me.md and voice.md from the chat, quoting only his lines; send, reply to or change nothing.\n\nShort lines, verbatim, in order:\n- use my youtube history\n- my likes views etc\n- Move (brain) to files not in chat\n- D:\\AIA\n- now\n- check inbow\n- x\n- gmail\n\n## Later lines (2026-10-16)\n- \"last days of viral grok bot content on x\"\n- \"build an overview of my brain live\"\n- \"local\"\n- \"ok\"\n- \"install python\"\n- \"now\"\n- \"do thing dan talks about https://www.youtube.com/watch?v=wtaRjOFqdyU\"\n- \"build brain\"\n- \"i made it\" (about jarl-map, 13:12)\n","mtime":1792149157.7215142},{"id":"raw/gmail-sent/2025-03-10-19582432685f61be.txt","folder":"raw","size":378,"tags":["raw","gmail"],"preview":"id: 19582432685f61be\nthread: 1958242bb372a7b2\ndate: 2025-03-10T22:53:16Z\nfrom: laonity@gmail.com\nto: kontakt@namaskaar.se\nsubject: Arbetsökande\nattachment: CV 2023 KARL HEIJDENBERG_.docxändringar (1).pdf (application/pdf, not downloaded)\nurl: https://mail.google.com/mail/?authuser=laonity@gmail.com#all/thread-a:r5878834916628666536|msg-a:r7962142029008175667\n\n(empty body)\n","mtime":1792136469.9232183},{"id":"raw/gmail-sent/2026-03-30-19d3d850e43cd968.txt","folder":"raw","size":399,"tags":["raw","gmail","jung"],"preview":"id: 19d3d850e43cd968\nthread: 19d3d850fb1915d9\ndate: 2026-03-30T06:53:44Z\nfrom: laonity@gmail.com\nto: jarl12237@gmail.com\nsubject: Titta på ”5 Addictions That God Allows Only in the Chosen Souls | Carl Jung” på YouTube\nurl: https://mail.google.com/mail/?authuser=laonity@gmail.com#all/thread-a:r-3941753784041222243|msg-a:r-5987060879845899390\n\nhttps://youtu.be/TIrhcmaMZzs?is=CuqBA8LZrEZV_hkq\n","mtime":1792136469.8872182},{"id":"raw/interview-2026-10-16.md","folder":"raw","size":2089,"tags":["raw"],"preview":"- 2026-10-16 interview: Q work -> A \"working towards my own company\"\n- 2026-10-16 interview: Q what/how far -> A \"ihave not decieded but its going to be a it\"\n- 2026-10-16 voice call (partial transcript, verbatim):\n  \"Han, ja han fick ta småjobb som kartonghanteringarna.\"\n  \"Ja, företaget gick, det såldes till slut och, men det slutade gå i profi, i vinst för att efter jag slutade då slutade andra anställda och det doppade i vinst, alltså det förlorade ekonomi så det var inte värt att ha kvar det så det blev sålt.\"\n  \"Ja, kan man säga.\" / \"Ja.\"\n  Closing: would like to be asked again if something comes to mind.\n- 2026-10-16 interview: Q 3-month goals -> A \"finished strategy for my company\"\n- 2026-10-16 interview: Q people most -> A \"jimpa\"\n- 2026-10-16 interview: Q who is Jimpa -> A \"very close long time friend\"\n- 2026-10-16 interview: Q broken promises -> A \"no i dont promise much to myself\"\n- 2026-10-16 interview: Q tone for important writing -> A \"sort and blunt\"\n\n## Round 2 (2026-10-16 08:29)\nQ: What IT problem do you want to solve, and for whom?\nA: \"me\"\nQ: What problem do you have that you would pay to fix?\nA: \"meeting women from eu\"\nQ: Hardest part: finding, starting the conversation, or language/distance?\nA: \"finding\"\nQ: What have you tried for finding them?\nA: \"tried badoo\"\nQ: What went wrong on Badoo?\nA: \"few from, eu\"\n\n## Company idea (2026-10-16 08:34)\nA: \"make app for people from eu meeting women and friends\"\nQ: Dating first or friends first?\nA: \"Both at once\" (2026-10-16 14:10)\nFeature request: \"add verified acc\" (2026-10-16 14:10)\nQ: Who is the app for?\nA: \"men and women looking\" (2026-10-16 14:11)\nQ: How should accounts get verified?\nA: \"a\" (selfie video check, 2026-10-16 14:11)\nQ: How do people meet?\nA: \"c\" (both: online across borders and while travelling, 2026-10-16 14:11)\nQ: How should the app make money?\nA: \"a c\" (monthly subscription + pay per verification, 2026-10-16 14:12)\nQ: Which countries first?\nA: \"All of the EU\" (2026-10-16 14:13)\nQ: Verification option 1:3:1\nA: \"3\" (phone first, selfie later, 2026-10-16 14:22)\n","mtime":1792153385.2975142},{"id":"raw/jung-book-2026-10-16.txt","folder":"raw","size":109494,"tags":["raw","jung"],"preview":" The Night Sea Journey\n         Making the Darkness Conscious\n\n        Twelve Stations in the Psychology of C. G. Jung,\n                Built from His Verified Words\n\n“One does not become enlightened by imagining figures of light, but by making the darkness conscious.”\n— C. G. Jung, Collected Works 13, §335\n\nContents: Foreword, Introduction, Chapters 1–12, Afterword, Glossary, Appendices, Notes, Bibliography.","mtime":1792156556.601514},{"id":"raw/jung-night-sea-journey-2026-10-16.docx","folder":"raw","size":60359,"tags":["raw","jung"],"preview":"(binary/non-text file, 60359 bytes)","mtime":1792166012.329217},{"id":"raw/jung-night-sea-journey-2026-10-16.md","folder":"raw","size":59473,"tags":["raw","jung"],"preview":"The Night Sea Journey\nMaking the Darkness Conscious — A Book Outline in Twelve Stations, Built Only from C. G. Jung's Verified Words\n“One does not become enlightened by imagining figures of light, but by making the darkness conscious.” — CW 13, §335\n\nIntroduction — The Confrontation with the Unconscious\nChapter 1 — The Reality of the Psyche\nChapter 2 — Complexes: The Splinter Psyches","mtime":1792166012.4652169},{"id":"raw/jung-outline-2026-10-16.txt","folder":"raw","size":60411,"tags":["raw","jung"],"preview":"The Night Sea Journey\nMaking the Darkness Conscious — A Book Outline in Twelve Stations, Built Only from C. G. Jung's Verified Words\n\nIntroduction — The Confrontation with the Unconscious\nChapter 1 — The Reality of the Psyche\nChapter 2 — Complexes: The Splinter Psyches","mtime":1792155026.2215142},{"id":"raw/jung-outline-easy-2026-10-16.txt","folder":"raw","size":68092,"tags":["raw","jung"],"preview":"The Night Sea Journey\nMaking the Darkness Conscious\nA Book Outline in Twelve Stations, Built Only from C. G. Jung's Verified Words\n\nIntroduction — The Confrontation with the Unconscious\nChapter 1 — The Reality of the Psyche","mtime":1792156556.6735141},{"id":"raw/newsletter-prompt-2026-10-16.md","folder":"raw","size":356,"tags":["raw","voice"],"preview":"# Newsletter interview prompt (pasted by jarl, 2026-10-16 08:32)\nSource: chat\n\nI need to write a Newsletter about (X). I want you to use the tools I have connected to gather the most context around this, then interview me using the Ask User Tool to get my thoughts on the matter. Use my Brain System and Voice Style Guide to make it sound exactly like me.\n","mtime":1792136482.8152182},{"id":"raw/research-danmartell-grokbot-2026-10-16.md","folder":"raw","size":29998,"tags":["raw","research"],"preview":"# Raw research: Dan Martell + Grok Bot (verbatim tool output)\n> Date: 2026-10-16. Sources: X API (x namespace), yt-dlp on youtube.com, outlierkit.com/channel/danmartell, socialblade.com/youtube/handle/danmartell. Read-only.\n\n## X profile @danmartell\n{\"followers_count\":112031,\"tweet_count\":54655,\"description\":\"Bestselling Author (Buy Back Your Time) / AI Incubator @ Martell Ventures / 3x Software Exits - $100M HoldCo\"} https://x.com/danmartell\n\n## X: @danmartell last 25 original posts\n7504 487 87 80344 2026-10-14 | Major cheat code: walking around like life is rigged in your favor actually rigs it in your favor\n3342 282 105 76856 2026-10-04 | Your entire life changes when you realize that getting rich is a skill issue.\n3128 348 115 44801 2026-10-11 | Successful people have one thing in common: they decide fast and move faster.\n","mtime":1792136472.5352182},{"id":"raw/research-eu-meeting-app-2026-10-16.md","folder":"raw","size":2471,"tags":["raw","research","eu-app"],"preview":"# research-eu-meeting-app\n> Summary: Source excerpts on cross-EU dating/friend apps and EU legal points, read-only.\n> Date: 2026-10-16\n> Source: web search 2026-10-16 08:35\n\n## Apps\n- Tinder Passport: search a city or drop a pin; 1 city at a time; standalone purchase or in Plus/Gold/Platinum; Face Check needed in some regions.\n- Bumble Travel Mode: inside Premium, not Boost; Hinge has no public passport-style changer.\n- Bumble BFF: now a standalone friends app, selfie-verified, groups.\n\n## Law\n- GDPR Art. 9: sex life / sexual orientation = special category; processing prohibited unless e.g. explicit consent.\n- DSA + GDPR (EDPB Guidelines 3/2025 v2): avoid age checks that uniquely identify users; don't permanently store age; Art. 26(3) DSA bans ads profiled on special-category data.\n","mtime":1792136483.0152183},{"id":"raw/research-strategy-2026-10-16.md","folder":"raw","size":9602,"tags":["raw","research","strategi"],"preview":"# research-strategy-2026-10-16 (raw excerpts)\n> Summary: Source excerpts for early-stage IT company strategy (Lean Canvas, Rumelt kernel, BMC) and Swedish setup (Bolagsverket, Verksamt, Almi).\n> Date: 2026-10-16\n\n## 1. Rumelt kernel — McKinsey\n1. A diagnosis: an explanation of the nature of the challenge.\n2. A guiding policy: an overall approach chosen to cope with or overcome the obstacles.\n3. Coherent actions: steps that are coordinated with one another.\n\n## 2. Lean Canvas — Techstars toolkit\nProblem, Solution, Unique Value Proposition, Unfair Advantage, Customer Segments, Existing Alternatives, Key Metrics, High Level Concept, Channels, Early Adopters, Cost Structure, Revenue Streams.\n","mtime":1792136472.5512183},{"id":"raw/upload-2026-10-16-1311.zip","folder":"raw","size":1092253,"tags":["raw","kartor"],"preview":"(binary/non-text file, 1092253 bytes)","mtime":1792149118.5975142},{"id":"raw/x-argona0x-second-brain-2026-10-16.md","folder":"raw","size":2749,"tags":["raw","ai-system"],"preview":"# How to build a Second Brain that actually does the work (Grok Bot full course) — summary notes\nSource: https://x.com/Argona0x/status/2110045296902164532 (Argona, @Argona0x, Oct 13 2026).\n\nCore idea: keep the brain in files on the bot's always-on cloud computer (/workspace/brain), not in chat memory. Slow facts (people, how you work) go in files; fast facts (status, dates, amounts) get checked at the source each run.\n\n01. A file about you — me.md and voice.md.\n02. The folder — raw/, people/, projects/, out/, INDEX.md, log.md.\n03. Filing — Gmail label \"Brain\", nightly routine.\n04. Morning page — 5 PM attention.md, 7:30 AM morning page.\n05. Skills — note to plan, thread to reply, idea to post.\n06. Rules — rules.md, Sunday 6 PM review.\n","mtime":1792157658.1535141},{"id":"raw/x-grokbot-viral-2026-10-16.md","folder":"raw","size":5477,"tags":["raw","x"],"preview":"# Raw: viral Grok Bot posts on X (last ~5 days)\n> Summary: Raw search results from free x namespace, Oct 11–16 2026.\n> Date: 2026-10-16\n\nIncludes top posts by likes and mega-view outliers from anabology, madebydia, 0x_rody, jestonlu, czzzzzzJ_, Texas_Twins_Dad, 0xmoalo, akarixbt, MetaMask, mrfundman, bhairav_shanth, Av1dlive and XFreeze.\n","mtime":1792136480.5272183},{"id":"raw/x-jarl-2026-10-16.md","folder":"raw","size":5247,"tags":["raw","x"],"preview":"# X scan @Jarl1196724, 2026-10-16\n> Summary: Raw read-only X scan of jarl's account: profile, 47 recent posts, mentions, 50 likes, 8 bookmarks.\n\n- Name: Jarl AB · Data maps. Created 2025-12-10.\n- Bio: \"Interactive data maps & dashboards. Built MigrationAtlas EU 👇 Want one for your data? DM.\"\n- Followers 30, following 94, posts 684, likes given 237, media 8.\n","mtime":1792149227.7775142},{"id":"raw/youtube-liked-2026-10-16.tsv","folder":"raw","size":84706,"tags":["raw"],"preview":"ogUrwFvUtDs\t34:55 | Setting the record straight.. | Asmongold TV | 864K | 4mo ago\nTIrhcmaMZzs\t39:43 | 5 Addictions That God Allows Only in the Chosen Souls | Carl Jung | The Selves | 339K | 10mo ago\n8a0thYvYCNE\t3:56 | The Last Stand | Sabaton | 40M | 7y ago","mtime":1792136472.5992181},{"id":"raw/youtube-takeout-2026-10-16.zip","folder":"raw","size":3755393,"tags":["raw"],"preview":"(binary/non-text file, 3755393 bytes)","mtime":1792136470.8912182},{"id":"raw/yt-wtaRjOFqdyU-2026-10-16.md","folder":"raw","size":24154,"tags":["raw","voice"],"preview":"# raw: Dan Martell, \"How to Make AI Sound EXACTLY Like you\"\n> Summary: Auto-caption transcript (en), unedited, read-only.\n> Date: fetched 2026-10-16; uploaded 2026-09-30\n> Source: https://www.youtube.com/watch?v=wtaRjOFqdyU\n\nBefore AI can sound like you, it needs a container to live in: building the brain and capturing real context, decisions, and frameworks.\n"},{"id":"rules.md","folder":"(root)","size":1303,"tags":["regler","kärna"],"preview":"# rules\n\n> Summary: Standing rules for the brain, deduped and numbered; reread before every task.\n> Date: 2026-10-16\n> Source: raw/chat-2026-10-16.md (jarl's own lines quoted)\n\n1. Never send, buy, delete, publish, reply to or change anything outside the brain without jarl's yes.\n2. Fast facts come from the source, never from memory.\n3. Quote only lines jarl actually wrote.\n4. Before any draft, reread voice.md and the thread being answered.\n5. Don't re-ask what jarl already answered; check raw/interview and raw/chat first. Say plainly if a call transcript was incomplete.\n6. When context is missing, ask jarl instead of guessing. (\"ask me if need in context\", 2026-10-16)\n7. Ask questions as selectable options when possible. (\"option selectable\", 2026-10-16)\n8. 1:3:1: \"Every report I or the agents send you gives one problem, three options and one recommendation.\" (2026-10-16)\n9. Split: all Jarl AB material goes to jarl-ab/, political and insulting content goes to quarantine/, only personal life stays. When unclear, quarantine it. quarantine/ is never used for drafts. (2026-10-16)\n10. Show each routine and wait for jarl's yes before creating it.\n11. If nothing changed, say nothing.\n- Cite Jung only from the verified register at /workspace/jung/build/register.py. (via Julius, 2026-10-16)\n","mtime":1792155034.8135142},{"id":"tools/live.bat","folder":"tools","size":396,"tags":["verktyg"],"preview":"@echo off\nREM Summary: Starts the live brain overview (rebuild every 20s + local server on 8787).\nREM Date: 2026-10-16\ncd /d \"%~dp0..\"\nstart \"brain-watch\" /min cmd /c \"for /l %%i in () do (python tools\\overview.py & timeout /t 20 /nobreak >nul)\"\nstart \"brain-server\" /min python -m http.server 8787 --bind 127.0.0.1\ntimeout /t 2 /nobreak >nul\nstart \"\" http://localhost:8787/overview.html\n","mtime":1792136480.5432181},{"id":"tools/overview.py","folder":"tools","size":10643,"tags":["verktyg"],"preview":"#!/usr/bin/env python3\n\"\"\"Summary: Builds overview.html, a live dark dashboard of the brain.\nDate: 2026-10-16\nSource: none (reads the brain folder)\"\"\"\nReads top-level markdown files, people/, projects/, out/, jarl-ab/, raw/, quarantine/, and tools/ to generate overview.html with status tiles, folder bar chart, pending items, and log entries.\n","mtime":1792151118.9095142},{"id":"tools/watch.sh","folder":"tools","size":86,"tags":["verktyg"],"preview":"#!/bin/bash\nwhile true; do python3 /workspace/brain/tools/overview.py; sleep 20; done\n","mtime":1792136480.5072181},{"id":"voice.md","folder":"(root)","size":1928,"tags":["voice","kärna"],"preview":"# voice\n\n> Summary: How jarl writes: short and blunt. 13 rules, each with one verbatim line of his (typos kept).\n> Date: 2026-10-16 (X section added)\n> Source: raw/interview-2026-10-16.md, raw/chat-2026-10-16.md, raw/youtube-takeout-2026-10-16/Takeout/YouTube and YouTube Music/comments/comments.csv, .../live chats/live chats.csv, .../live chats/live chats(1).csv\n\nRules 1-3 from chat and interview (English); rule 1 is his stated preference. Rules 4-10 from Swedish comments/live chats. Business/launch rules moved to jarl-ab/voice.md. Political/insulting quotes moved to quarantine/.\n\n1. Short and blunt, his own stated tone for anything that matters. — \"sort and blunt\" (interview-2026-10-16.md)\n2. One word is enough when the context is clear. — \"now\" (chat-2026-10-16.md)\n3. Typos stay; he doesn't correct. — \"check inbow\" (chat-2026-10-16.md)\n4. Mostly lowercase in quick replies. — \"den eviga väntan\" (live chats.csv)\n5. Doubled commas \",,\" instead of full stops or ellipses. — \"lägga mig du menar,, den dagen ser jag fram emot.\" (live chats.csv)\n6. \"&\" and \"å\" instead of \"och\". — \"Du är grym Lulle är grymt imponerad av dig, fortsätt göra det du gör & ge aldrig upp!\" (live chats(1).csv)\n7. Addresses people by first name, warm. — \"Njut Martin min kära sthlms vän\" (live chats.csv)\n8. Says agreement outright, often \"Jag instämmer\". — needs new sample\n9. Emoji and \"haha\" to soften. — \"gillar inte när folk har dolda nr heller😆\" (live chats.csv)\n10. Offers help directly, signs off informally. — \"jag ställer upp som bodyguard direkt! när du behöver säg till^^\" (live chats.csv)\n\n## X replies (personal, source raw/x-jarl-2026-10-16.md)\nLaunch-post rules: see jarl-ab/voice.md.\n11. Abbreviations and \"å\" for \"och\" on X too. — needs new sample\n12. \",,,\" as a pause, like \",,\" in comments. — needs new sample\n13. Very short replies, often 1–3 words. — \"@bot set up email\"\n","mtime":1792150682.0415142},{"id":"Codex-minne/INDEX.md","folder":"Codex-minne","size":940,"tags":["codex","index"],"preview":"# Codex-minne · Översikt\n\n> Uppdaterad: 5 december 2026 · 28 poster\n\n## AI, System & Verktyg\n- `AI Human System.md`, `Agentic OS AI Ops.md`, `Obsidian Arbetsyta.md`, `Delat Notion-minne.md`, `Konversationsarkiv.md`, `Hjärngrafen.md`\n\n## Hårdvara, Ljud & Nätverk\n- `RTX 5060 Ti 16 GB.md`, `HP-prototyper.md`, `OPNsense.md`, `Krypterad D-disk.md`, `Blue Yeti och Röstkontroll.md`, `Enheter och samtalsregler.md`\n\n## Media & Carl Jung\n- `Jung-avatar.md`, `Shorts AI Studio.md`, `ShadowQuotes och Human Hybrid.md`\n\n## Företag, Projekt & Resor\n- `Svenskt Aktiebolag Online.md`, `A.L Gräv & Schakt.md`, `Google Företagsprofil Luis.md`, `Familjeappen.md`, `Familjeappens backup.md`, `Antigravity-pilot.md`, `Utlandsvistelse 6 månader.md`, `USA-resa och Tal.md`, `Ocumare de la Costa.md`\n\n## Livsboken & Privat\n- `Livsboken.md`, `Söderort och Ronnebyvägen.md`, `Mor och Far 1995.md`, `Bouppteckning.md`","mtime":1796425200},{"id":"Codex-minne/Hjärngrafen.md","folder":"Codex-minne","size":184,"tags":["codex","ai-system"],"preview":"2026-12-05\n\nDen äldre grafen *jarls hjärna — live* återfanns och verifierades. En identisk kopia och statisk förhandsvisning sparades. Identiteten på `brain-graph-1.html` återstår att fastställa.","mtime":1796425200},{"id":"Codex-minne/Blue Yeti och Röstkontroll.md","folder":"Codex-minne","size":136,"tags":["codex","hårdvara","ljud"],"preview":"2026-12-04\n\nBlue Yeti kopplades in och testades (”det är den nya micken”). Röstkontroll genomfördes där tilltalsnamnet Jarl bekräftades.","mtime":1796338800},{"id":"Codex-minne/RTX 5060 Ti 16 GB.md","folder":"Codex-minne","size":132,"tags":["codex","hårdvara","lokal-ai"],"preview":"2026-12-04\n\nAsus GeForce RTX 5060 Ti Dual OC 16 GB jämfördes för lokal AI och VRAM-behov. Köp eller reservation är obekräftat.","mtime":1796338800},{"id":"Codex-minne/OPNsense.md","folder":"Codex-minne","size":106,"tags":["codex","nätverk","hårdvara"],"preview":"2026-12-01\n\nInstallationsval och omstart diskuterades. Fungerande uppstart från intern disk är obekräftad.","mtime":1796079600},{"id":"Codex-minne/HP-prototyper.md","folder":"Codex-minne","size":104,"tags":["codex","hårdvara"],"preview":"2026-11-30\n\nTvå modeller identifierades preliminärt från etiketterna. Delar av hårdvaran är obekräftade.","mtime":1795993200},{"id":"Codex-minne/Bouppteckning.md","folder":"Codex-minne","size":90,"tags":["codex","juridik","privat"],"preview":"2026-11-30\n\nGåvobrevet och annan dokumentation saknas. Rättsläget återstår att verifiera.","mtime":1795993200},{"id":"Codex-minne/Enheter och samtalsregler.md","folder":"Codex-minne","size":134,"tags":["codex","regler","röst"],"preview":"2026-11-30\n\nOperativsystemet beror på hårdvaran. I röst ska användaren tala klart och styra tempot; undvik 'förlåt' och upprepningar.","mtime":1795993200},{"id":"Codex-minne/Obsidian Arbetsyta.md","folder":"Codex-minne","size":144,"tags":["codex","ai-system","arbetsyta"],"preview":"2026-11-29\n\nObsidian valdes framför n8n för Agentic AI OS-arbetsytan med statussida och uppdateringar två gånger i veckan. Drift är obekräftad.","mtime":1795906800},{"id":"Codex-minne/A.L Gräv & Schakt.md","folder":"Codex-minne","size":122,"tags":["codex","företag","kund"],"preview":"2026-11-28\n\nEn webbplatsförhandsvisning togs fram för Luis. Företagsprofilen och kontaktuppgifterna är inte verifierade.","mtime":1795820400},{"id":"Codex-minne/Google Företagsprofil Luis.md","folder":"Codex-minne","size":158,"tags":["codex","företag","kund"],"preview":"2026-11-28\n\nPlanerat erbjudande om företagsmejl och hjälp med Google Företagsprofil för A.L Gräv & Schakt. Profilen skapades inte i det dokumenterade arbetet.","mtime":1795820400},{"id":"Codex-minne/Ocumare de la Costa.md","folder":"Codex-minne","size":94,"tags":["codex","resor"],"preview":"2026-11-28\n\nHotellundersökningen är oavslutad. Posada Doña Virginia återstår att identifiera.","mtime":1795820400},{"id":"Codex-minne/Krypterad D-disk.md","folder":"Codex-minne","size":114,"tags":["codex","projekt","säkerhet"],"preview":"2026-11-27\n\nKrypterad D:-disk och OPNsense togs upp i planeringen av den lokala arbetsstationen och filstrukturen.","mtime":1795734000},{"id":"Codex-minne/Familjeappen.md","folder":"Codex-minne","size":106,"tags":["codex","projekt"],"preview":"2026-11-27\n\nDet lokala administratörslösenordet återställdes. Efterföljande inloggning verifierades inte.","mtime":1795734000},{"id":"Codex-minne/Shorts AI Studio.md","folder":"Codex-minne","size":86,"tags":["codex","jung","media"],"preview":"2026-11-21\n\nTvå privata Jung-förhandsvisningar togs fram. Röstbytet blev inte klart.","mtime":1795215600},{"id":"Codex-minne/Jung-avatar.md","folder":"Codex-minne","size":108,"tags":["codex","jung","media"],"preview":"2026-11-21\n\nMetaHuman valdes för rörlig Jung-avatar. Installation av Unreal Engine och MetaHuman är obekräftad.","mtime":1795215600},{"id":"Codex-minne/Antigravity-pilot.md","folder":"Codex-minne","size":84,"tags":["codex","projekt","media"],"preview":"2026-11-18\n\nTre illustrativa klipp togs fram. E-postintegrationen visades i en demo.","mtime":1794956400},{"id":"Codex-minne/Konversationsarkiv.md","folder":"Codex-minne","size":88,"tags":["codex","ai-system"],"preview":"2026-11-18\n\nDeduplicering, SQLite och Drive-verifiering efterfrågades. Utfallet är okänt.","mtime":1794956400},{"id":"Codex-minne/Livsboken.md","folder":"Codex-minne","size":106,"tags":["codex","livsboken","privat"],"preview":"2026-11-15\n\nSjälvbiografin *Den svåra vägen* (Bok Nr 1). Bevara originalet och skilj minnen från tolkning.","mtime":1794697200},{"id":"Codex-minne/Söderort och Ronnebyvägen.md","folder":"Codex-minne","size":142,"tags":["codex","livsboken","privat"],"preview":"2026-11-15\n\nUppväxt i Söderort i Stockholm (Ronnebyvägen) angavs i den självbiografiska projektbeskrivningen. Nuvarande bostadsort är obekräftad.","mtime":1794697200},{"id":"Codex-minne/ShadowQuotes och Human Hybrid.md","folder":"Codex-minne","size":78,"tags":["codex","jung","media"],"preview":"2026-11-15\n\nDemon publicerades. Mätvärden och rättigheter kräver verifiering.","mtime":1794697200},{"id":"Codex-minne/Delat Notion-minne.md","folder":"Codex-minne","size":80,"tags":["codex","ai-system"],"preview":"2026-11-14\n\nDelat minne undersöktes. Synkroniseringen är inte fullt verifierad.","mtime":1794610800},{"id":"Codex-minne/Agentic OS AI Ops.md","folder":"Codex-minne","size":126,"tags":["codex","ai-system","lokal-ai"],"preview":"2026-11-12\n\nLokal prototyp för uppgiftsöversikt, uppgiftschatt och överlämningar implementerades. Webbläsarflöden är obekräftade.","mtime":1794438000},{"id":"Codex-minne/Svenskt Aktiebolag Online.md","folder":"Codex-minne","size":112,"tags":["codex","företag"],"preview":"2026-11-12\n\nSvenskt aktiebolag används huvudsakligen för arbete online. Yrkestitel och utbildning är obekräftade.","mtime":1794438000},{"id":"Codex-minne/Utlandsvistelse 6 månader.md","folder":"Codex-minne","size":110,"tags":["codex","resor","plan"],"preview":"2026-11-11\n\nUndersökning av ca 6 månaders arbetsvistelse utomlands innan vidare resa. Destination är ännu ej vald.","mtime":1794351600},{"id":"Codex-minne/USA-resa och Tal.md","folder":"Codex-minne","size":126,"tags":["codex","resor","plan"],"preview":"2026-11-11\n\nPlanerat mål efter utlandsvistelsen: resa till USA för att tala och predika (”tell and speak and preach about the rot”).","mtime":1794351600},{"id":"Codex-minne/Familjeappens backup.md","folder":"Codex-minne","size":104,"tags":["codex","projekt"],"preview":"2026-11-04\n\nAppen och testad backup och återställning kopierades. Säkerhets- och mobilplanerna återstod.","mtime":1793746800},{"id":"Codex-minne/Mor och Far 1995.md","folder":"Codex-minne","size":120,"tags":["codex","livsboken","privat"],"preview":"2026-12-01\n\nKapitelplanen för livsboken tar upp ”Mor å Far separerar 1995” samt barndomsflytten med modern och systern.","mtime":1796079600},{"id":"Codex-minne/AI Human System.md","folder":"Codex-minne","size":148,"tags":["codex","ai-system","röst"],"preview":"2026-10-12\n\nSamlade arbetet med Brain System, M.A.P.S., coach-loop, skriv- och talstil samt röstgränssnitt mellan assistenter. Hela flödet är obekräftat.","mtime":1791756000}],"edges":[{"source":"INDEX.md","target":"attention.md","kind":"path"},{"source":"INDEX.md","target":"jarl-ab/INDEX.md","kind":"path"},{"source":"INDEX.md","target":"jarl-ab/out/strategy-plan.md","kind":"path"},{"source":"INDEX.md","target":"jarl-ab/profile.md","kind":"path"},{"source":"INDEX.md","target":"jarl-ab/projects/scb-municipality-map.md","kind":"path"},{"source":"INDEX.md","target":"jarl-ab/voice.md","kind":"path"},{"source":"INDEX.md","target":"jarl-ab/x-jarl-ab.md","kind":"path"},{"source":"INDEX.md","target":"jarl-brain-system.md","kind":"path"},{"source":"INDEX.md","target":"log.md","kind":"path"},{"source":"INDEX.md","target":"me.md","kind":"path"},{"source":"INDEX.md","target":"out/lean-canvas-v2.md","kind":"path"},{"source":"INDEX.md","target":"out/research-danmartell-grokbot.md","kind":"path"},{"source":"INDEX.md","target":"out/x-grokbot-viral-latest.md","kind":"path"},{"source":"INDEX.md","target":"overview.html","kind":"path"},{"source":"INDEX.md","target":"people/dan-martell.md","kind":"path"},{"source":"INDEX.md","target":"people/jimpa.md","kind":"path"},{"source":"INDEX.md","target":"projects/it-company.md","kind":"path"},{"source":"INDEX.md","target":"projects/jung-book.md","kind":"path"},{"source":"INDEX.md","target":"raw/chat-2026-10-16.md","kind":"path"},{"source":"INDEX.md","target":"raw/gmail-sent/2025-03-10-19582432685f61be.txt","kind":"path"},{"source":"INDEX.md","target":"raw/gmail-sent/2026-03-30-19d3d850e43cd968.txt","kind":"path"},{"source":"INDEX.md","target":"raw/interview-2026-10-16.md","kind":"path"},{"source":"INDEX.md","target":"raw/jung-book-2026-10-16.txt","kind":"path"},{"source":"INDEX.md","target":"raw/jung-night-sea-journey-2026-10-16.md","kind":"path"},{"source":"INDEX.md","target":"raw/jung-outline-2026-10-16.txt","kind":"path"},{"source":"INDEX.md","target":"raw/jung-outline-easy-2026-10-16.txt","kind":"path"},{"source":"INDEX.md","target":"raw/newsletter-prompt-2026-10-16.md","kind":"path"},{"source":"INDEX.md","target":"raw/research-danmartell-grokbot-2026-10-16.md","kind":"path"},{"source":"INDEX.md","target":"raw/research-eu-meeting-app-2026-10-16.md","kind":"path"},{"source":"INDEX.md","target":"raw/research-strategy-2026-10-16.md","kind":"path"},{"source":"INDEX.md","target":"raw/upload-2026-10-16-1311.zip","kind":"path"},{"source":"INDEX.md","target":"raw/x-grokbot-viral-2026-10-16.md","kind":"path"},{"source":"INDEX.md","target":"raw/x-jarl-2026-10-16.md","kind":"path"},{"source":"INDEX.md","target":"raw/youtube-liked-2026-10-16.tsv","kind":"path"},{"source":"INDEX.md","target":"raw/yt-wtaRjOFqdyU-2026-10-16.md","kind":"path"},{"source":"INDEX.md","target":"rules.md","kind":"path"},{"source":"INDEX.md","target":"tools/live.bat","kind":"path"},{"source":"INDEX.md","target":"tools/overview.py","kind":"path"},{"source":"INDEX.md","target":"tools/watch.sh","kind":"path"},{"source":"INDEX.md","target":"voice.md","kind":"path"},{"source":"attention.md","target":"jarl-ab/profile.md","kind":"path"},{"source":"attention.md","target":"jarl-ab/projects/scb-municipality-map.md","kind":"path"},{"source":"attention.md","target":"jarl-ab/x-jarl-ab.md","kind":"path"},{"source":"attention.md","target":"jarl-brain-system.md","kind":"path"},{"source":"attention.md","target":"out/lean-canvas-v2.md","kind":"path"},{"source":"attention.md","target":"projects/it-company.md","kind":"path"},{"source":"attention.md","target":"projects/jung-book.md","kind":"path"},{"source":"attention.md","target":"jarl-ab/profile.md","kind":"md"},{"source":"attention.md","target":"jarl-ab/projects/scb-municipality-map.md","kind":"md"},{"source":"attention.md","target":"jarl-ab/x-jarl-ab.md","kind":"md"},{"source":"attention.md","target":"jarl-brain-system.md","kind":"md"},{"source":"attention.md","target":"out/lean-canvas-v2.md","kind":"md"},{"source":"attention.md","target":"projects/it-company.md","kind":"md"},{"source":"attention.md","target":"projects/jung-book.md","kind":"md"},{"source":"attention.md","target":"log.md","kind":"path"},{"source":"jarl-ab/INDEX.md","target":"jarl-ab/out/strategy-plan.md","kind":"path"},{"source":"jarl-ab/INDEX.md","target":"jarl-ab/profile.md","kind":"path"},{"source":"jarl-ab/INDEX.md","target":"jarl-ab/projects/scb-municipality-map.md","kind":"path"},{"source":"jarl-ab/INDEX.md","target":"jarl-ab/voice.md","kind":"path"},{"source":"jarl-ab/INDEX.md","target":"jarl-ab/x-jarl-ab.md","kind":"path"},{"source":"jarl-ab/INDEX.md","target":"out/lean-canvas-v2.md","kind":"path"},{"source":"jarl-ab/INDEX.md","target":"projects/it-company.md","kind":"path"},{"source":"jarl-ab/INDEX.md","target":"raw/upload-2026-10-16-1311.zip","kind":"path"},{"source":"jarl-ab/INDEX.md","target":"raw/x-jarl-2026-10-16.md","kind":"path"},{"source":"jarl-ab/out/strategy-plan.md","target":"raw/research-strategy-2026-10-16.md","kind":"path"},{"source":"jarl-ab/profile.md","target":"jarl-ab/projects/scb-municipality-map.md","kind":"path"},{"source":"jarl-ab/profile.md","target":"raw/chat-2026-10-16.md","kind":"path"},{"source":"jarl-ab/profile.md","target":"raw/upload-2026-10-16-1311.zip","kind":"path"},{"source":"jarl-ab/profile.md","target":"raw/x-jarl-2026-10-16.md","kind":"path"},{"source":"jarl-ab/projects/scb-municipality-map.md","target":"raw/upload-2026-10-16-1311.zip","kind":"path"},{"source":"jarl-ab/voice.md","target":"raw/x-jarl-2026-10-16.md","kind":"path"},{"source":"jarl-ab/voice.md","target":"voice.md","kind":"path"},{"source":"jarl-ab/x-jarl-ab.md","target":"raw/x-jarl-2026-10-16.md","kind":"path"},{"source":"jarl-brain-system.md","target":"INDEX.md","kind":"path"},{"source":"jarl-brain-system.md","target":"me.md","kind":"path"},{"source":"jarl-brain-system.md","target":"out/lean-canvas-v2.md","kind":"path"},{"source":"jarl-brain-system.md","target":"people/dan-martell.md","kind":"path"},{"source":"jarl-brain-system.md","target":"people/jimpa.md","kind":"path"},{"source":"jarl-brain-system.md","target":"projects/it-company.md","kind":"path"},{"source":"jarl-brain-system.md","target":"raw/chat-2026-10-16.md","kind":"path"},{"source":"jarl-brain-system.md","target":"raw/interview-2026-10-16.md","kind":"path"},{"source":"jarl-brain-system.md","target":"raw/yt-wtaRjOFqdyU-2026-10-16.md","kind":"path"},{"source":"jarl-brain-system.md","target":"rules.md","kind":"path"},{"source":"jarl-brain-system.md","target":"voice.md","kind":"path"},{"source":"jarl-brain-system.md","target":"me.md","kind":"md"},{"source":"jarl-brain-system.md","target":"rules.md","kind":"md"},{"source":"jarl-brain-system.md","target":"voice.md","kind":"md"},{"source":"jarl-brain-system.md","target":"projects/it-company.md","kind":"md"},{"source":"jarl-brain-system.md","target":"raw/chat-2026-10-16.md","kind":"md"},{"source":"jarl-brain-system.md","target":"raw/interview-2026-10-16.md","kind":"md"},{"source":"jarl-brain-system.md","target":"raw/yt-wtaRjOFqdyU-2026-10-16.md","kind":"md"},{"source":"log.md","target":"INDEX.md","kind":"path"},{"source":"log.md","target":"attention.md","kind":"path"},{"source":"log.md","target":"jarl-brain-system.md","kind":"path"},{"source":"log.md","target":"me.md","kind":"path"},{"source":"log.md","target":"out/lean-canvas-v2.md","kind":"path"},{"source":"log.md","target":"out/research-danmartell-grokbot.md","kind":"path"},{"source":"log.md","target":"out/x-grokbot-viral-latest.md","kind":"path"},{"source":"log.md","target":"overview.html","kind":"path"},{"source":"log.md","target":"people/dan-martell.md","kind":"path"},{"source":"log.md","target":"people/jimpa.md","kind":"path"},{"source":"log.md","target":"projects/it-company.md","kind":"path"},{"source":"log.md","target":"projects/jung-book.md","kind":"path"},{"source":"log.md","target":"quarantine/political-2026-10-16.md","kind":"path"},{"source":"log.md","target":"raw/chat-2026-10-16.md","kind":"path"},{"source":"log.md","target":"raw/interview-2026-10-16.md","kind":"path"},{"source":"log.md","target":"raw/research-strategy-2026-10-16.md","kind":"path"},{"source":"log.md","target":"raw/x-grokbot-viral-2026-10-16.md","kind":"path"},{"source":"log.md","target":"raw/x-jarl-2026-10-16.md","kind":"path"},{"source":"log.md","target":"rules.md","kind":"path"},{"source":"log.md","target":"tools/live.bat","kind":"path"},{"source":"log.md","target":"tools/overview.py","kind":"path"},{"source":"log.md","target":"tools/watch.sh","kind":"path"},{"source":"log.md","target":"voice.md","kind":"path"},{"source":"me.md","target":"INDEX.md","kind":"path"},{"source":"me.md","target":"people/jimpa.md","kind":"path"},{"source":"me.md","target":"raw/chat-2026-10-16.md","kind":"path"},{"source":"me.md","target":"raw/gmail-sent/2025-03-10-19582432685f61be.txt","kind":"path"},{"source":"me.md","target":"raw/gmail-sent/2026-03-30-19d3d850e43cd968.txt","kind":"path"},{"source":"me.md","target":"raw/interview-2026-10-16.md","kind":"path"},{"source":"me.md","target":"raw/x-jarl-2026-10-16.md","kind":"path"},{"source":"me.md","target":"raw/youtube-liked-2026-10-16.tsv","kind":"path"},{"source":"out/lean-canvas-v2.md","target":"projects/it-company.md","kind":"path"},{"source":"out/lean-canvas-v2.md","target":"raw/interview-2026-10-16.md","kind":"path"},{"source":"out/lean-canvas-v2.md","target":"raw/research-eu-meeting-app-2026-10-16.md","kind":"path"},{"source":"out/research-danmartell-grokbot.md","target":"raw/research-danmartell-grokbot-2026-10-16.md","kind":"path"},{"source":"out/research-danmartell-grokbot.md","target":"raw/research-danmartell-grokbot-2026-10-16.md","kind":"md"},{"source":"out/x-grokbot-viral-latest.md","target":"raw/x-grokbot-viral-2026-10-16.md","kind":"path"},{"source":"people/dan-martell.md","target":"out/research-danmartell-grokbot.md","kind":"path"},{"source":"people/dan-martell.md","target":"raw/research-danmartell-grokbot-2026-10-16.md","kind":"path"},{"source":"people/dan-martell.md","target":"raw/research-danmartell-grokbot-2026-10-16.md","kind":"md"},{"source":"people/jimpa.md","target":"raw/interview-2026-10-16.md","kind":"path"},{"source":"projects/it-company.md","target":"jarl-ab/INDEX.md","kind":"path"},{"source":"projects/it-company.md","target":"jarl-ab/out/strategy-plan.md","kind":"path"},{"source":"projects/it-company.md","target":"out/lean-canvas-v2.md","kind":"path"},{"source":"projects/it-company.md","target":"raw/interview-2026-10-16.md","kind":"path"},{"source":"projects/it-company.md","target":"raw/research-eu-meeting-app-2026-10-16.md","kind":"path"},{"source":"projects/it-company.md","target":"raw/research-strategy-2026-10-16.md","kind":"path"},{"source":"projects/jung-book.md","target":"raw/jung-book-2026-10-16.txt","kind":"path"},{"source":"projects/jung-book.md","target":"raw/jung-outline-2026-10-16.txt","kind":"path"},{"source":"projects/jung-book.md","target":"raw/jung-outline-easy-2026-10-16.txt","kind":"path"},{"source":"quarantine/political-2026-10-16.md","target":"jarl-brain-system.md","kind":"path"},{"source":"quarantine/political-2026-10-16.md","target":"me.md","kind":"path"},{"source":"quarantine/political-2026-10-16.md","target":"raw/x-jarl-2026-10-16.md","kind":"path"},{"source":"quarantine/political-2026-10-16.md","target":"raw/youtube-liked-2026-10-16.tsv","kind":"path"},{"source":"quarantine/political-2026-10-16.md","target":"voice.md","kind":"path"},{"source":"raw/chat-2026-10-16.md","target":"INDEX.md","kind":"path"},{"source":"raw/chat-2026-10-16.md","target":"log.md","kind":"path"},{"source":"raw/chat-2026-10-16.md","target":"me.md","kind":"path"},{"source":"raw/chat-2026-10-16.md","target":"voice.md","kind":"path"},{"source":"raw/x-argona0x-second-brain-2026-10-16.md","target":"INDEX.md","kind":"path"},{"source":"raw/x-argona0x-second-brain-2026-10-16.md","target":"attention.md","kind":"path"},{"source":"raw/x-argona0x-second-brain-2026-10-16.md","target":"log.md","kind":"path"},{"source":"raw/x-argona0x-second-brain-2026-10-16.md","target":"me.md","kind":"path"},{"source":"raw/x-argona0x-second-brain-2026-10-16.md","target":"rules.md","kind":"path"},{"source":"raw/x-argona0x-second-brain-2026-10-16.md","target":"voice.md","kind":"path"},{"source":"rules.md","target":"raw/chat-2026-10-16.md","kind":"path"},{"source":"rules.md","target":"voice.md","kind":"path"},{"source":"voice.md","target":"jarl-ab/voice.md","kind":"path"},{"source":"voice.md","target":"raw/chat-2026-10-16.md","kind":"path"},{"source":"voice.md","target":"raw/interview-2026-10-16.md","kind":"path"},{"source":"voice.md","target":"raw/x-jarl-2026-10-16.md","kind":"path"},{"source":"Codex-minne/INDEX.md","target":"Codex-minne/Hjärngrafen.md","kind":"path"},{"source":"Codex-minne/INDEX.md","target":"Codex-minne/Blue Yeti och Röstkontroll.md","kind":"path"},{"source":"Codex-minne/INDEX.md","target":"Codex-minne/RTX 5060 Ti 16 GB.md","kind":"path"},{"source":"Codex-minne/INDEX.md","target":"Codex-minne/OPNsense.md","kind":"path"},{"source":"Codex-minne/INDEX.md","target":"Codex-minne/HP-prototyper.md","kind":"path"},{"source":"Codex-minne/INDEX.md","target":"Codex-minne/Bouppteckning.md","kind":"path"},{"source":"Codex-minne/INDEX.md","target":"Codex-minne/Enheter och samtalsregler.md","kind":"path"},{"source":"Codex-minne/INDEX.md","target":"Codex-minne/Obsidian Arbetsyta.md","kind":"path"},{"source":"Codex-minne/INDEX.md","target":"Codex-minne/A.L Gräv & Schakt.md","kind":"path"},{"source":"Codex-minne/INDEX.md","target":"Codex-minne/Google Företagsprofil Luis.md","kind":"path"},{"source":"Codex-minne/INDEX.md","target":"Codex-minne/Ocumare de la Costa.md","kind":"path"},{"source":"Codex-minne/INDEX.md","target":"Codex-minne/Krypterad D-disk.md","kind":"path"},{"source":"Codex-minne/INDEX.md","target":"Codex-minne/Familjeappen.md","kind":"path"},{"source":"Codex-minne/INDEX.md","target":"Codex-minne/Shorts AI Studio.md","kind":"path"},{"source":"Codex-minne/INDEX.md","target":"Codex-minne/Jung-avatar.md","kind":"path"},{"source":"Codex-minne/INDEX.md","target":"Codex-minne/Antigravity-pilot.md","kind":"path"},{"source":"Codex-minne/INDEX.md","target":"Codex-minne/Konversationsarkiv.md","kind":"path"},{"source":"Codex-minne/INDEX.md","target":"Codex-minne/Livsboken.md","kind":"path"},{"source":"Codex-minne/INDEX.md","target":"Codex-minne/Söderort och Ronnebyvägen.md","kind":"path"},{"source":"Codex-minne/INDEX.md","target":"Codex-minne/ShadowQuotes och Human Hybrid.md","kind":"path"},{"source":"Codex-minne/INDEX.md","target":"Codex-minne/Delat Notion-minne.md","kind":"path"},{"source":"Codex-minne/INDEX.md","target":"Codex-minne/Agentic OS AI Ops.md","kind":"path"},{"source":"Codex-minne/INDEX.md","target":"Codex-minne/Svenskt Aktiebolag Online.md","kind":"path"},{"source":"Codex-minne/INDEX.md","target":"Codex-minne/Utlandsvistelse 6 månader.md","kind":"path"},{"source":"Codex-minne/INDEX.md","target":"Codex-minne/USA-resa och Tal.md","kind":"path"},{"source":"Codex-minne/INDEX.md","target":"Codex-minne/Familjeappens backup.md","kind":"path"},{"source":"Codex-minne/INDEX.md","target":"Codex-minne/Mor och Far 1995.md","kind":"path"},{"source":"Codex-minne/INDEX.md","target":"Codex-minne/AI Human System.md","kind":"path"}],"generated":1796425200,"changes":[]};
+const $=id=>document.getElementById(id);
+const stage=$('g'),C=$('c'),X=C.getContext('2d');
+const nebC=document.createElement('canvas'),nebX=nebC.getContext('2d');
+const reduceMQ=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null;
+let reduceMotion=Boolean(reduceMQ&&reduceMQ.matches);
+if(reduceMQ&&reduceMQ.addEventListener)reduceMQ.addEventListener('change',e=>{reduceMotion=e.matches});
+let W=Math.max(1,stage?.clientWidth||innerWidth),H=Math.max(1,stage?.clientHeight||innerHeight),DPR=Math.min(devicePixelRatio||1,2.5);
+let userMoved=false;
+const MONTHS_SV=['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
+function pad2(v){return String(v).padStart(2,'0')}
+function fmtFull(t){
+ if(!Number.isFinite(t)||t<=0)return'—';
+ const d=new Date(t*1000);
+ return`${d.getDate()} ${MONTHS_SV[d.getMonth()]} ${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+}
+function fmtShort(t){
+ if(!Number.isFinite(t)||t<=0)return'—';
+ const d=new Date(t*1000);
+ return`${d.getDate()} ${MONTHS_SV[d.getMonth()]} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+}
+function fmtRel(t,ref){
+ if(!Number.isFinite(t)||!Number.isFinite(ref)||t<=0)return'';
+ const s=Math.max(0,Math.round(ref-t));
+ if(s<60)return'nyss';
+ if(s<3600)return`${Math.floor(s/60)} min sedan`;
+ if(s<86400)return`${Math.floor(s/3600)} tim sedan`;
+ const d=Math.floor(s/86400);
+ return d===1?'1 dag sedan':`${d} d sedan`;
+}
+function mulberry32(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const STAR_COLS=['#ffffff','#dceaff','#b5d5ff','#fff3d6','#ffe3b5','#cbe3ff'];
+const starRand=mulberry32(20261205);
+const bgStars=Array.from({length:540},(_,i)=>{
+ const layer=i<320?0:i<470?1:2;
+ const depth=layer===0?.06:layer===1?.15:.28;
+ return{ux:starRand(),uy:starRand(),depth,r:layer===0?.45+starRand()*.7:layer===1?.75+starRand()*.85:1.1+starRand()*.95,
+  col:STAR_COLS[Math.floor(starRand()*STAR_COLS.length)],a:.28+starRand()*.64,phase:starRand()*6.283,freq:.0008+starRand()*.0024,bright:i>=516};
+});
+let nebDirty=true,meteors=[],nextMeteorAt=4500;
+function buildNebula(){
+ nebDirty=false;
+ const nw=Math.max(240,Math.ceil((W+240)*.5)),nh=Math.max(200,Math.ceil((H+240)*.5));
+ nebC.width=nw;nebC.height=nh;
+ nebX.setTransform(1,0,0,1,0,0);
+ const base=nebX.createLinearGradient(0,0,nw,nh);
+ base.addColorStop(0,'#040816');base.addColorStop(.52,'#02040c');base.addColorStop(1,'#040714');
+ nebX.fillStyle=base;nebX.fillRect(0,0,nw,nh);
+ nebX.save();nebX.translate(nw*.48,nh*.52);nebX.rotate(-.42);
+ const band=nebX.createLinearGradient(0,-nh*.36,0,nh*.36);
+ band.addColorStop(0,'rgba(24,48,108,0)');band.addColorStop(.32,'rgba(22,46,104,.16)');
+ band.addColorStop(.5,'rgba(36,62,132,.22)');band.addColorStop(.68,'rgba(20,42,96,.14)');band.addColorStop(1,'rgba(24,48,108,0)');
+ nebX.fillStyle=band;nebX.fillRect(-nw,-nh*.38,nw*2,nh*.76);nebX.restore();
+ const clouds=[
+  [.26,.28,.42,'rgba(26,64,132,.22)'],
+  [.68,.32,.36,'rgba(68,30,118,.18)'],
+  [.44,.64,.40,'rgba(16,82,110,.16)'],
+  [.78,.72,.32,'rgba(88,30,86,.13)'],
+  [.18,.76,.28,'rgba(92,56,22,.10)']
+ ];
+ for(const[px,py,pr,c]of clouds){
+  const gx=nw*px,gy=nh*py,gr=Math.hypot(nw,nh)*pr;
+  const g=nebX.createRadialGradient(gx,gy,0,gx,gy,gr);
+  g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');
+  nebX.fillStyle=g;nebX.beginPath();nebX.arc(gx,gy,gr,0,6.283);nebX.fill();
+ }
+ nebX.strokeStyle='rgba(148,186,255,.045)';nebX.lineWidth=1;
+ for(const r of[.20,.34,.48]){
+  nebX.beginPath();nebX.arc(nw*.5,nh*.5,Math.min(nw,nh)*r,0,6.283);nebX.stroke();
+ }
+ nebX.beginPath();nebX.moveTo(nw*.5,nh*.06);nebX.lineTo(nw*.5,nh*.94);
+ nebX.moveTo(nw*.06,nh*.5);nebX.lineTo(nw*.94,nh*.5);nebX.stroke();
+}
+function rs(){
+ W=Math.max(1,stage?.clientWidth||innerWidth);H=Math.max(1,stage?.clientHeight||innerHeight);
+ DPR=Math.min(devicePixelRatio||1,2.5);
+ C.width=Math.round(W*DPR);C.height=Math.round(H*DPR);
+ C.style.width=W+'px';C.style.height=H+'px';
+ nebDirty=true;
+}
+addEventListener('resize',rs);rs();
+const FOLDER_COLORS={
+ '(root)':'#7ec8ff','Codex-minne':'#4ff0c2','jarl-ab':'#ffcb6b','out':'#ff7ad9',
+ 'people':'#b992ff','projects':'#ff7866','quarantine':'#52e5f5','raw':'#f3e68f','tools':'#b8c7e0'
+};
+const pal=['#7ec8ff','#4ff0c2','#ffcb6b','#ff7ad9','#b992ff','#ff7866','#52e5f5','#f3e68f','#b8c7e0','#82f2b8'];
+const fc={};
+const col=f=>FOLDER_COLORS[f]||fc[f]||(fc[f]=pal[Object.keys(fc).length%pal.length]);
+
+let nodes=[],edges=[],byId={},baseCounts={},activeNb=new Map(),sel=null,hov=null,q='',searchHits=[],searchIdx=0;
+let view={x:0,y:0,k:1},tv={x:0,y:0,k:1};
+let off=new Set(),selTags=new Set(),tagMode='OR',showAllTags=false,statusFilter='all',focusDepth=0,focusSet=null;
+let showRel=true,showFold=true,showClust=true,tCut=Infinity,tMin=0,tMax=1,timeSteps=[],alpha=1,data=null,pulses={};
+let sideWidth=392;
+let drag=null,pan=null,downPt=null,downNode=null,dragMoved=false;
+let playing=null,playTicks=0;
+
+if(typeof ResizeObserver!=='undefined'&&stage){
+ new ResizeObserver(()=>{rs();if(!userMoved&&nodes.length&&W>80&&H>80)fit()}).observe(stage);
+}
+
+const UNVERIFIED_RE=/obekräft|återstår|saknas|okänt|inte verifierat|inte verifierade|verifierades inte|blev inte klart|inte fullt verifierad|kräver verifiering|återstod|ej vald|ej skapad|skapades inte/i;
+const isUnverified=n=>{
+ if(n.id==='INDEX.md'||/\/INDEX\.md$/.test(n.id))return false;
+ return UNVERIFIED_RE.test((n.preview||'')+' '+n.id);
+};
+const isRecent=n=>tMax>0&&n.mtime>0&&n.mtime>=(tMax-86400*14);
+
+function passesNonDepthFilters(n){
+ if(off.has(n.folder)||n.mtime>tCut)return false;
+ if(statusFilter==='unverified'&&!isUnverified(n))return false;
+ if(statusFilter==='hubs'&&n.deg<5)return false;
+ if(statusFilter==='recent'&&!isRecent(n))return false;
+ if(selTags.size){
+  const nt=new Set((n.tags||[]).map(t=>t.toLowerCase()));
+  if(tagMode==='OR'){
+   let ok=false;
+   for(const t of selTags)if(nt.has(t)){ok=true;break}
+   if(!ok)return false;
+  }else{
+   for(const t of selTags)if(!nt.has(t))return false;
+  }
+ }
+ return true;
+}
+
+function rebuildFocusSet(){
+ if(!sel||focusDepth<=0){focusSet=null;return}
+ const seen=new Set([sel]);
+ let frontier=[sel];
+ for(let d=0;d<focusDepth;d++){
+  const next=[];
+  for(const cur of frontier){
+   for(const nb of(activeNb.get(cur)||cur.nb||[])){
+    if(!passesNonDepthFilters(nb))continue;
+    if(!seen.has(nb)){seen.add(nb);next.push(nb)}
+   }
+  }
+  frontier=next;
+ }
+ focusSet=seen;
+}
+
+const vis=n=>{
+ if(!passesNonDepthFilters(n))return false;
+ if(focusSet&&!focusSet.has(n))return false;
+ return true;
+};
+
+function shortLabel(id){
+ const file=id.split('/').pop(),base=file.replace(/\.md$/i,'');
+ if((baseCounts[file]||0)>1&&id.includes('/')){
+  const parts=id.split('/');
+  return parts.slice(-2).map((p,i,a)=>i===a.length-1?p.replace(/\.md$/i,''):p).join('/');
+ }
+ return base;
+}
+function rebuildActiveNb(){
+ activeNb=new Map();
+ for(const n of nodes)activeNb.set(n,new Set());
+ for(const e of edges){
+  if(!passesNonDepthFilters(e.s)||!passesNonDepthFilters(e.t))continue;
+  if(e.k==='related'&&!showRel)continue;
+  if(e.k==='folder'&&!showFold)continue;
+  activeNb.get(e.s).add(e.t);
+  activeNb.get(e.t).add(e.s);
+ }
+ rebuildFocusSet();
+}
+const isNb=(a,b)=>Boolean(activeNb.get(a)?.has(b));
+const qm=n=>!q||n.id.toLowerCase().includes(q)||(n.tags||[]).join(' ').toLowerCase().includes(q)||(n.preview||'').toLowerCase().includes(q);
+
+function hasActiveFilters(){
+ return Boolean(q||off.size||selTags.size||statusFilter!=='all'||(sel&&focusDepth>0)||+$('ts').value<1000);
+}
+function updateFilterUI(){
+ $('bResetAll').hidden=!hasActiveFilters();
+ const parts=[];
+ if(off.size)parts.push(`${off.size} mappar dolda`);
+ if(statusFilter!=='all')parts.push(statusFilter);
+ if(selTags.size)parts.push(`${selTags.size} tagg${selTags.size>1?'ar':''}`);
+ if(sel&&focusDepth>0)parts.push(`${focusDepth} steg`);
+ $('active-filter-badge').textContent=parts.join(' · ');
+ $('depth-sec').hidden=!sel;
+}
+function refreshSearchHits(){
+ updateFilterUI();
+ if(!q){searchHits=[];$('q-count').hidden=true;$('q-clear').hidden=true;return}
+ searchHits=nodes.filter(n=>vis(n)&&qm(n)).sort((a,b)=>{
+  const ai=a.id.toLowerCase().includes(q)?1:0,bi=b.id.toLowerCase().includes(q)?1:0;
+  return bi-ai||b.deg-a.deg;
+ });
+ searchIdx=0;
+ $('q-clear').hidden=false;
+ $('q-count').hidden=false;
+ $('q-count').textContent=`${searchHits.length} träff${searchHits.length===1?'':'ar'}`;
+}
+function updateCounts(){
+ if(!data)return;
+ const vn=nodes.filter(vis);
+ const ve=edges.filter(e=>e.k!=='folder'&&e.k!=='related'&&vis(e.s)&&vis(e.t));
+ const vr=edges.filter(e=>e.k==='related'&&vis(e.s)&&vis(e.t));
+ const head=vn.length===nodes.length?`${nodes.length} stjärnor`:`${vn.length} / ${nodes.length} stjärnor`;
+ $('cnt').textContent=`${head} · ${ve.length} länkar · ${vr.length} relaterade`;
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function resetPreview(){
+ sel=null;focusDepth=0;focusSet=null;
+ document.querySelectorAll('#depth-filters .tg').forEach(b=>b.classList.toggle('on',b.dataset.dp==='0'));
+ document.body.classList.remove('note-open');
+ $('pcrumb').textContent='Översikt';
+ $('bFocusSel').hidden=true;
+ $('pt').textContent='Förhandsvisning';
+ $('pm').textContent='Klicka på en stjärna för att läsa anteckningen.';
+ $('prev').innerHTML='';
+ updateFilterUI();updateCounts();stats();
+}
+function renderLegend(){
+ const fs=[...new Set(nodes.map(n=>n.folder))].sort();
+ fs.forEach(f=>col(f));
+ const chips=fs.map(f=>{
+  const count=nodes.filter(n=>n.folder===f).length;
+  const c=col(f);
+  return`<button type="button" class="tg ${off.has(f)?'off':''}" data-f="${esc(f)}" aria-pressed="${!off.has(f)}" style="color:${c};border-color:${c}55">● ${esc(f)} <i style="color:var(--mu);font-style:normal">${count}</i></button>`;
+ }).join('');
+ const resetBtn=off.size?'<button type="button" class="tg reset" id="bResetFolders">Alla</button>':'';
+ $('leg').innerHTML=chips+resetBtn;
+ document.querySelectorAll('#leg .tg[data-f]').forEach(t=>{
+  t.onclick=()=>{
+   const f=t.dataset.f;
+   off.has(f)?off.delete(f):off.add(f);
+   renderLegend();rebuildActiveNb();
+   if(sel&&!vis(sel))resetPreview();
+   refreshSearchHits();stats();tlabel();updateCounts();
+   alpha=Math.max(alpha,.4);
+  };
+ });
+ const rb=$('bResetFolders');
+ if(rb)rb.onclick=()=>{off.clear();renderLegend();rebuildActiveNb();refreshSearchHits();stats();tlabel();updateCounts();alpha=Math.max(alpha,.45)};
+}
+function renderTagFilters(){
+ const counts=new Map();
+ for(const n of nodes){
+  for(const rawT of(n.tags||[])){
+   const t=rawT.toLowerCase();
+   counts.set(t,(counts.get(t)||0)+1);
+  }
+ }
+ const sorted=[...counts.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+ const el=$('tag-filters');
+ if(!sorted.length){$('tag-sec').hidden=true;return}
+ $('tag-sec').hidden=false;
+ $('bAllTags').textContent=showAllTags?'Topp 14':`Visa alla (${sorted.length})`;
+ const shown=showAllTags?sorted:sorted.slice(0,14);
+ el.innerHTML=shown.map(([t,c])=>`<button type="button" class="tg ${selTags.has(t)?'on':''}" data-tag="${esc(t)}">#${esc(t)} <i style="color:var(--mu);font-style:normal">${c}</i></button>`).join('');
+ el.querySelectorAll('.tg[data-tag]').forEach(b=>{
+  b.onclick=()=>{
+   const t=b.dataset.tag;
+   selTags.has(t)?selTags.delete(t):selTags.add(t);
+   renderTagFilters();
+   rebuildActiveNb();
+   if(sel&&!vis(sel))resetPreview();
+   refreshSearchHits();stats();updateCounts();alpha=Math.max(alpha,.35);
+  };
+ });
+}
+function renderTicks(){
+ const el=$('tl-ticks');
+ if(!nodes.length){el.innerHTML='';return}
+ const tMid=timeSteps.length>2?timeSteps[Math.floor((timeSteps.length-1)/2)]:(tMin+tMax)/2;
+ el.innerHTML=`<button type="button" class="tl-tick" data-tv="0">${esc(fmtShort(tMin))}</button><button type="button" class="tl-tick" data-tv="500">${esc(fmtShort(tMid))}</button><button type="button" class="tl-tick" data-tv="1000">${esc(fmtShort(tMax))} · Nu</button>`;
+ el.querySelectorAll('.tl-tick').forEach(b=>b.onclick=()=>{
+  stopPlay();$('ts').value=b.dataset.tv;tlabel();stats();alpha=Math.max(alpha,.35);
+ });
+}
+function load(d,changes){
+ data=d;const old=byId;byId={};baseCounts={};
+ nodes=(d.nodes||[]).map((n,idx)=>{
+  const o=old[n.id],a=Math.random()*6.283,r=150+Math.random()*200;
+  const file=n.id.split('/').pop();baseCounts[file]=(baseCounts[file]||0)+1;
+  const m=Object.assign({},n,{
+   x:o?o.x:Math.cos(a)*r,y:o?o.y:Math.sin(a)*r,vx:o?o.vx:0,vy:o?o.vy:0,
+   deg:0,mtime:Number(n.mtime)||0,preview:typeof n.preview==='string'?n.preview:'',
+   r:4.5,phase:(idx*1.618)%6.283
+  });
+  byId[n.id]=m;return m;
+ });
+ edges=(d.edges||[]).filter(e=>byId[e.source]&&byId[e.target]).map(e=>({s:byId[e.source],t:byId[e.target],k:e.kind||'link'}));
+ (d.related||[]).forEach(e=>{if(byId[e.source]&&byId[e.target])edges.push({s:byId[e.source],t:byId[e.target],k:'related',why:e.why})});
+ for(const n of nodes){
+  const p=n.id.split('/');
+  if(p.length>1){
+   const hub=byId[p.slice(0,-1).join('/')+'/INDEX.md']||byId['INDEX.md'];
+   if(hub&&hub!==n&&!edges.some(e=>(e.s===n&&e.t===hub)||(e.t===n&&e.s===hub)))edges.push({s:n,t:hub,k:'folder'});
+  }
+ }
+ nodes.forEach(n=>n.nb=new Set());
+ edges.forEach(e=>{e.s.nb.add(e.t);e.t.nb.add(e.s)});
+ for(const n of nodes){
+  n.deg=n.nb.size;
+  n.r=3.6+Math.sqrt(n.deg)*2.55;
+ }
+ timeSteps=[...new Set(nodes.map(n=>n.mtime).filter(t=>t>0))].sort((a,b)=>a-b);
+ tMin=timeSteps.length?timeSteps[0]:0;
+ tMax=timeSteps.length?timeSteps[timeSteps.length-1]:0;
+ if(!playing&&+$('ts').value>=1000)tCut=Infinity;
+ renderLegend();renderTagFilters();renderTicks();
+ if(changes){
+  const kinds={added:'ny',modified:'ändrad',removed:'borttagen'};
+  $('feed').innerHTML=changes.map(c=>`<div class="ch" data-id="${esc(c.file)}"><span class="${esc(c.kind)}">${kinds[c.kind]||esc(c.kind)}</span> ${esc(c.file)} <span style="color:var(--mu)">${new Date(c.t*1000).toLocaleTimeString('sv-SE')}</span></div>`).join('')||'<i style="color:var(--mu)">Inga ändringar än – väntar…</i>';
+  document.querySelectorAll('.ch').forEach(c=>c.onclick=()=>byId[c.dataset.id]&&focus(byId[c.dataset.id]));
+ }
+ alpha=1;
+ rebuildActiveNb();
+ if(sel){sel=byId[sel.id]||null;if(sel&&vis(sel))show(sel);else resetPreview()}
+ refreshSearchHits();tlabel();stats();updateCounts();
+}
+function stats(){
+ const v=nodes.filter(vis),ve=edges.filter(e=>e.k!=='folder'&&e.k!=='related'&&vis(e.s)&&vis(e.t));
+ const hubs=[...v].sort((a,b)=>b.deg-a.deg).slice(0,5);
+ const orph=v.filter(n=>n.deg===0);
+ const newest=[...v].sort((a,b)=>b.mtime-a.mtime).slice(0,5);
+ const L=(a,f)=>a.map(n=>`<div class="li${sel===n?' sel':''}" data-id="${esc(n.id)}" title="${esc(n.id)} · ${esc(fmtFull(n.mtime))}"><span>${esc(shortLabel(n.id))}</span><i>${esc(f(n))}</i></div>`).join('')||'<i style="color:var(--mu)">inga</i>';
+ $('stats').innerHTML=`<h3>Statistik</h3><div class="kpi"><div><b>${v.length}</b><span>stjärnor</span></div><div><b>${ve.length}</b><span>länkar</span></div><div><b>${new Set(v.map(n=>n.folder)).size}</b><span>mappar</span></div></div>
+ <h3>Största nav</h3>${L(hubs,n=>n.deg)}<h3>Föräldralösa</h3>${L(orph,n=>n.folder)}<h3>Senast ändrade</h3>${L(newest,n=>fmtShort(n.mtime))}`;
+ $('stats').querySelectorAll('.li').forEach(e=>e.onclick=()=>focus(byId[e.dataset.id]));
+}
+function tick(){
+ if(alpha<.003)return;
+ const vn=nodes.filter(vis);
+ for(let i=0;i<vn.length;i++){
+  const a=vn[i];a.vx-=a.x*.0015*alpha;a.vy-=a.y*.0015*alpha;
+  for(let j=i+1;j<vn.length;j++){
+   const b=vn[j],dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy+1;
+   if(d2>160000)continue;
+   const f=900/d2*alpha;a.vx+=dx*f;a.vy+=dy*f;b.vx-=dx*f;b.vy-=dy*f;
+  }
+ }
+ for(const e of edges){
+  if(!vis(e.s)||!vis(e.t))continue;
+  if(e.k==='related'&&!showRel)continue;
+  if(e.k==='folder'&&!showFold)continue;
+  const L=e.k==='related'?165:e.k==='folder'?115:82,S=e.k==='related'?.002:.006;
+  const dx=e.t.x-e.s.x,dy=e.t.y-e.s.y,d=Math.hypot(dx,dy)||1,f=(d-L)*S*alpha;
+  e.s.vx+=dx/d*f;e.s.vy+=dy/d*f;e.t.vx-=dx/d*f;e.t.vy-=dy/d*f;
+ }
+ for(const n of vn){if(n===drag)continue;n.vx*=.82;n.vy*=.82;n.x+=n.vx;n.y+=n.vy}
+ alpha*=.993;
+}
+function hexA(h,a){const n=parseInt(h.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`}
+function drawStarburst(x,y,len,c,a){
+ X.save();X.translate(x,y);
+ for(let r=0;r<2;r++){
+  const L=r===0?len:len*.52,thick=Math.max(.7/view.k,L*.075);
+  X.strokeStyle=hexA(c,r===0?a:a*.55);X.lineWidth=thick;
+  X.beginPath();X.moveTo(-L,0);X.lineTo(L,0);X.moveTo(0,-L);X.lineTo(0,L);X.stroke();
+  X.rotate(Math.PI/4);
+ }
+ X.restore();
+}
+const wrap=(v,s)=>((v%s)+s)%s;
+function draw(){
+ tick();
+ for(const k of['x','y','k'])view[k]+=(tv[k]-view[k])*.18;
+ if(nebDirty)buildNebula();
+ const now=performance.now();
+ X.setTransform(DPR,0,0,DPR,0,0);
+ X.clearRect(0,0,W,H);
+ const px=Math.max(-110,Math.min(110,view.x*.04)),py=Math.max(-110,Math.min(110,view.y*.04));
+ X.drawImage(nebC,-120+px,-120+py,W+240,H+240);
+ const spanW=W+160,spanH=H+160;
+ for(const s of bgStars){
+  const sx=wrap(s.ux*spanW+view.x*s.depth,spanW)-80;
+  const sy=wrap(s.uy*spanH+view.y*s.depth,spanH)-80;
+  const tw=reduceMotion?1:.72+.28*Math.sin(now*s.freq+s.phase);
+  const a=s.a*tw;
+  if(s.bright){
+   const g=X.createRadialGradient(sx,sy,0,sx,sy,s.r*4.2);
+   g.addColorStop(0,hexA(s.col,a*.55));g.addColorStop(1,hexA(s.col,0));
+   X.fillStyle=g;X.beginPath();X.arc(sx,sy,s.r*4.2,0,6.283);X.fill();
+  }
+  X.globalAlpha=a;X.fillStyle=s.col;X.beginPath();X.arc(sx,sy,s.r,0,6.283);X.fill();
+ }
+ X.globalAlpha=1;
+ if(!reduceMotion){
+  if(now>nextMeteorAt){
+   meteors.push({x:W*(.2+Math.random()*.75),y:H*(.05+Math.random()*.35),vx:-480-Math.random()*280,vy:200+Math.random()*160,t0:now,dur:750+Math.random()*350});
+   nextMeteorAt=now+11000+Math.random()*7000;
+  }
+  for(let i=meteors.length-1;i>=0;i--){
+   const m=meteors[i],p=(now-m.t0)/m.dur;
+   if(p>=1){meteors.splice(i,1);continue}
+   const hx=m.x+m.vx*(p*.9),hy=m.y+m.vy*(p*.9),tx=hx-m.vx*.14,ty=hy-m.vy*.14;
+   const al=Math.sin(p*Math.PI)*.8;
+   const mg=X.createLinearGradient(hx,hy,tx,ty);
+   mg.addColorStop(0,`rgba(235,246,255,${al})`);mg.addColorStop(1,'rgba(126,200,255,0)');
+   X.strokeStyle=mg;X.lineWidth=1.5;X.beginPath();X.moveTo(hx,hy);X.lineTo(tx,ty);X.stroke();
+  }
+ }
+ X.setTransform(view.k*DPR,0,0,view.k*DPR,(W/2+view.x)*DPR,(H/2+view.y)*DPR);
+ const vn=nodes.filter(vis);
+ const clusterInfo=[];
+ if(showClust){
+  const byFolder=new Map();
+  for(const n of vn){
+   if(!byFolder.has(n.folder))byFolder.set(n.folder,[]);
+   byFolder.get(n.folder).push(n);
+  }
+  for(const[folder,list]of byFolder){
+   if(list.length<2)continue;
+   let cx=0,cy=0;for(const n of list){cx+=n.x;cy+=n.y}
+   cx/=list.length;cy/=list.length;
+   let maxR=42;
+   for(const n of list)maxR=Math.max(maxR,Math.hypot(n.x-cx,n.y-cy)+n.r+28);
+   const c=col(folder);
+   const cg=X.createRadialGradient(cx,cy,0,cx,cy,maxR);
+   cg.addColorStop(0,hexA(c,.065));cg.addColorStop(.7,hexA(c,.025));cg.addColorStop(1,hexA(c,0));
+   X.fillStyle=cg;X.beginPath();X.arc(cx,cy,maxR,0,6.283);X.fill();
+   clusterInfo.push({folder,cx,cy,maxR,c,count:list.length});
+  }
+ }
+ const foc=(hov&&vis(hov))?hov:(sel&&vis(sel)?sel:null);
+ const hiEdges=[];
+ for(let ei=0;ei<edges.length;ei++){
+  const e=edges[ei];
+  if(!vis(e.s)||!vis(e.t))continue;
+  if(e.k==='related'&&!showRel)continue;
+  if(e.k==='folder'&&!showFold)continue;
+  const hi=foc&&(e.s===foc||e.t===foc);
+  if(hi){hiEdges.push({e,ei});continue}
+  let a=e.k==='related'?.14:e.k==='folder'?.065:.22;
+  if(foc)a*=.22;
+  X.strokeStyle=e.k==='related'?`rgba(255,212,135,${a})`:`rgba(155,190,255,${a})`;
+  X.lineWidth=(e.k==='folder'?.85:1)/view.k;
+  if(e.k==='related')X.setLineDash([3/view.k,4/view.k]);
+  const mx=(e.s.x+e.t.x)/2,my=(e.s.y+e.t.y)/2,dx=e.t.x-e.s.x,dy=e.t.y-e.s.y;
+  X.beginPath();X.moveTo(e.s.x,e.s.y);X.quadraticCurveTo(mx-dy*.15,my+dx*.15,e.t.x,e.t.y);X.stroke();
+  X.setLineDash([]);
+ }
+ for(const{e,ei}of hiEdges){
+  const mx=(e.s.x+e.t.x)/2,my=(e.s.y+e.t.y)/2,dx=e.t.x-e.s.x,dy=e.t.y-e.s.y;
+  const cx=mx-dy*.15,cy=my+dx*.15;
+  const c1=col(e.s.folder),c2=col(e.t.folder);
+  if(e.k==='related')X.setLineDash([4/view.k,4/view.k]);
+  X.strokeStyle=hexA(col(foc.folder),.22);X.lineWidth=4.2/view.k;
+  X.beginPath();X.moveTo(e.s.x,e.s.y);X.quadraticCurveTo(cx,cy,e.t.x,e.t.y);X.stroke();
+  const lg=X.createLinearGradient(e.s.x,e.s.y,e.t.x,e.t.y);
+  lg.addColorStop(0,hexA(c1,.92));lg.addColorStop(1,hexA(c2,.92));
+  X.strokeStyle=lg;X.lineWidth=1.7/view.k;
+  X.beginPath();X.moveTo(e.s.x,e.s.y);X.quadraticCurveTo(cx,cy,e.t.x,e.t.y);X.stroke();
+  X.setLineDash([]);
+  if(!reduceMotion){
+   const t=((now*.00042+ei*.29)%1),mt=1-t;
+   const pxm=mt*mt*e.s.x+2*mt*t*cx+t*t*e.t.x,pym=mt*mt*e.s.y+2*mt*t*cy+t*t*e.t.y;
+   X.fillStyle='#ffffff';X.beginPath();X.arc(pxm,pym,1.8/view.k,0,6.283);X.fill();
+  }
+ }
+ X.globalCompositeOperation='lighter';
+ for(const n of vn){
+  const match=qm(n),isFoc=foc&&(n===foc||isNb(foc,n)),dim=(foc&&!isFoc)||(q&&!match);
+  const c=col(n.folder),breathe=reduceMotion?1:(1+.06*Math.sin(now*.0015+n.phase));
+  const R=n.r*(n===hov?1.28:1)*breathe;
+  const g=X.createRadialGradient(n.x,n.y,0,n.x,n.y,R*4.2);
+  g.addColorStop(0,hexA(c,dim?.08:.58));g.addColorStop(.38,hexA(c,dim?.03:.22));g.addColorStop(1,hexA(c,0));
+  X.fillStyle=g;X.beginPath();X.arc(n.x,n.y,R*4.2,0,6.283);X.fill();
+  if(!dim&&(n.deg>=8||n===sel||n===hov||(q&&match))){
+   const spLen=R*(2.2+Math.min(2.6,n.deg/14));
+   drawStarburst(n.x,n.y,spLen,c,n===sel||n===hov?.58:.34);
+  }
+  const p=pulses[n.id];
+  if(p){
+   const t=(now-p.t)/1000;
+   if(t>6)delete pulses[n.id];
+   else{const ph=(t%1.5)/1.5;X.strokeStyle=hexA(p.c,(1-ph)*.9);X.lineWidth=2.5/view.k;X.beginPath();X.arc(n.x,n.y,R+ph*30,0,6.283);X.stroke()}
+  }
+ }
+ X.globalCompositeOperation='source-over';
+ const labelCands=[];
+ for(const n of vn){
+  const match=qm(n),isFoc=foc&&(n===foc||isNb(foc,n)),dim=(foc&&!isFoc)||(q&&!match);
+  const c=col(n.folder),R=n.r*(n===hov?1.28:1);
+  X.globalAlpha=dim?.16:1;
+  const cg=X.createRadialGradient(n.x-R*.22,n.y-R*.22,0,n.x,n.y,R);
+  cg.addColorStop(0,'#ffffff');cg.addColorStop(.36,'rgba(255,255,255,.9)');cg.addColorStop(.68,c);cg.addColorStop(1,hexA(c,.95));
+  X.fillStyle=cg;X.beginPath();X.arc(n.x,n.y,R,0,6.283);X.fill();
+  if(n===sel){
+   const rr=R+6.5/view.k,rot=reduceMotion?0:now*.0007;
+   X.save();X.translate(n.x,n.y);X.rotate(rot);
+   X.strokeStyle='#ffffff';X.lineWidth=1.6/view.k;X.setLineDash([5/view.k,3.5/view.k]);
+   X.beginPath();X.arc(0,0,rr,0,6.283);X.stroke();X.setLineDash([]);
+   for(let a=0;a<4;a++){X.rotate(Math.PI/2);X.beginPath();X.moveTo(rr-2/view.k,0);X.lineTo(rr+4/view.k,0);X.stroke()}
+   X.restore();
+  }else if(n===hov){
+   X.strokeStyle=hexA(c,.9);X.lineWidth=1.5/view.k;X.beginPath();X.arc(n.x,n.y,R+4/view.k,0,6.283);X.stroke();
+  }
+  let la=Math.min(1,Math.max(0,(view.k*(1+n.deg/9)-.62)*2.2));
+  if(n===foc||(foc&&isNb(foc,n))||(q&&match))la=1;
+  if(dim)la*=.18;
+  if(la>.04){
+   const pri=(n===sel?1e5:n===hov?9e4:(q&&match?4e4:0)+(foc&&isNb(foc,n)?2e4:0)+n.deg);
+   labelCands.push({n,la,pri,R,c,hi:n===sel||n===hov||(q&&match)});
+  }
+ }
+ X.setTransform(DPR,0,0,DPR,0,0);
+ if(showClust&&view.k<1.35){
+  const ca=Math.max(0,Math.min(.45,(1.35-view.k)*.55));
+  X.font="600 10px Inter,'Segoe UI',system-ui,sans-serif";
+  X.textAlign='center';
+  for(const cl of clusterInfo){
+   const sx=W/2+view.x+cl.cx*view.k,sy=H/2+view.y+(cl.cy-cl.maxR*.72)*view.k;
+   if(sx<-120||sx>W+120||sy<-40||sy>H+40)continue;
+   X.globalAlpha=ca;
+   X.fillStyle=cl.c;
+   X.fillText(`${cl.folder.toUpperCase()} (${cl.count})`,sx,sy);
+  }
+  X.textAlign='left';
+  X.globalAlpha=1;
+ }
+ labelCands.sort((a,b)=>b.pri-a.pri);
+ const placed=[];
+ for(const item of labelCands){
+  const{n,la,R,c,hi}=item;
+  const sx=W/2+view.x+n.x*view.k,sy=H/2+view.y+n.y*view.k;
+  if(sx<-140||sx>W+140||sy<-40||sy>H+40)continue;
+  const fs=hi||n.deg>8?12:11;
+  X.font=`${hi?600:500} ${fs}px Inter,'Segoe UI',system-ui,sans-serif`;
+  const txt=shortLabel(n.id),tw=X.measureText(txt).width;
+  const lx=sx+R*view.k+7,ly=sy+4;
+  const box={x0:lx-4,y0:ly-fs-2,x1:lx+tw+4,y1:ly+4};
+  if(n!==sel&&n!==hov&&placed.some(b=>!(box.x1<b.x0||box.x0>b.x1||box.y1<b.y0||box.y0>b.y1)))continue;
+  placed.push(box);
+  X.globalAlpha=la;
+  if(hi){
+   X.fillStyle='rgba(5,10,24,.82)';
+   X.strokeStyle=hexA(c,.45);X.lineWidth=1;
+   X.beginPath();
+   if(X.roundRect)X.roundRect(box.x0,box.y0,box.x1-box.x0,box.y1-box.y0,6);
+   else X.rect(box.x0,box.y0,box.x1-box.x0,box.y1-box.y0);
+   X.fill();X.stroke();
+  }
+  X.shadowColor='rgba(2,4,11,.95)';X.shadowBlur=6;
+  X.fillStyle=hi?'#ffffff':'#e4ecff';
+  X.fillText(txt,lx,ly);
+  X.shadowBlur=0;
+ }
+ X.globalAlpha=1;
+ requestAnimationFrame(draw);
+}
+const w2=(x,y)=>({x:(x-W/2-view.x)/view.k,y:(y-H/2-view.y)/view.k});
+function pick(p){
+ let b=null,bd=1e9;
+ for(const n of nodes){if(!vis(n))continue;const d=Math.hypot(n.x-p.x,n.y-p.y);if(d<n.r+7/view.k&&d<bd){bd=d;b=n}}
+ return b;
+}
+C.addEventListener('pointerdown',e=>{
+ if(e.button!==0)return;
+ userMoved=true;
+ downPt={x:e.clientX,y:e.clientY};dragMoved=false;
+ const n=pick(w2(e.clientX,e.clientY));
+ downNode=n;
+ if(n)drag=n;else{pan={x:e.clientX-tv.x,y:e.clientY-tv.y};C.style.cursor='grabbing'}
+ C.setPointerCapture?.(e.pointerId);
+});
+addEventListener('pointermove',e=>{
+ if(downPt&&Math.hypot(e.clientX-downPt.x,e.clientY-downPt.y)>=6)dragMoved=true;
+ if(drag){
+  const p=w2(e.clientX,e.clientY);drag.x=p.x;drag.y=p.y;drag.vx=drag.vy=0;alpha=Math.max(alpha,.25);
+  $('tip').style.display='none';
+ }else if(pan){
+  tv.x=view.x=e.clientX-pan.x;tv.y=view.y=e.clientY-pan.y;$('tip').style.display='none';
+ }else if(e.target===C){
+  hov=pick(w2(e.clientX,e.clientY));
+  C.style.cursor=hov?'pointer':'grab';
+  const t=$('tip');
+  if(hov){
+   t.style.display='block';
+   const rel=fmtRel(hov.mtime,Math.max(tMax,Date.now()/1000));
+   t.innerHTML=`<b style="color:${col(hov.folder)}">★</b> <b>${esc(hov.id)}</b><br><span style="color:var(--mu)">${hov.deg} länkar · ${esc(fmtFull(hov.mtime))}${rel?' ('+esc(rel)+')':''}</span>`;
+   const tw=t.offsetWidth||200,th=t.offsetHeight||44;
+   t.style.left=Math.max(8,Math.min(W-tw-12,e.clientX+14))+'px';
+   t.style.top=Math.max(8,Math.min(H-th-12,e.clientY+10))+'px';
+  }else t.style.display='none';
+ }else{$('tip').style.display='none'}
+});
+function endPointer(e,cancelled){
+ if(C.hasPointerCapture?.(e.pointerId))C.releasePointerCapture(e.pointerId);
+ if(!cancelled&&downPt&&!dragMoved){
+  const n=downNode||(e.target===C&&pick(w2(e.clientX,e.clientY)));
+  if(n)show(n);else if(e.target===C)resetPreview();
+ }
+ drag=pan=downPt=downNode=null;dragMoved=false;
+ C.style.cursor=hov?'pointer':'grab';
+}
+addEventListener('pointerup',e=>endPointer(e,false));
+addEventListener('pointercancel',e=>endPointer(e,true));
+C.addEventListener('wheel',e=>{
+ e.preventDefault();userMoved=true;
+ const f=Math.exp(-e.deltaY*.0015),p=w2(e.clientX,e.clientY);
+ tv.k=Math.min(6,Math.max(.18,tv.k*f));
+ tv.x=e.clientX-W/2-p.x*tv.k;tv.y=e.clientY-H/2-p.y*tv.k;
+},{passive:false});
+
+function skyBox(){
+ const hudOff=document.body.classList.contains('hud-hidden'),narrow=W<=930;
+ const leftOff=hudOff||narrow||document.body.classList.contains('left-collapsed');
+ const sideOff=hudOff||narrow||document.body.classList.contains('side-collapsed');
+ const left=leftOff?20:356;
+ const right=sideOff?20:(sideWidth+32);
+ const top=hudOff?20:(narrow?235:20),bottom=hudOff?20:96;
+ return{left,right,top,bottom,uw:Math.max(120,W-left-right),uh:Math.max(120,H-top-bottom)};
+}
+function focus(n){
+ if(!n)return;
+ show(n);
+ const b=skyBox();
+ tv.k=Math.max(tv.k,1.55);
+ tv.x=(b.left+b.uw/2)-W/2-n.x*tv.k;
+ tv.y=(b.top+b.uh/2)-H/2-n.y*tv.k;
+}
+function fit(){
+ const v=nodes.filter(vis);if(!v.length)return;
+ const xs=v.map(n=>n.x),ys=v.map(n=>n.y);
+ const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ const b=skyBox();
+ const k=Math.max(.22,Math.min(b.uw/Math.max(80,x1-x0+90),b.uh/Math.max(80,y1-y0+90),2.4));
+ tv.k=k;
+ tv.x=(b.left+b.uw/2)-W/2-((x0+x1)/2)*k;
+ tv.y=(b.top+b.uh/2)-H/2-((y0+y1)/2)*k;
+}
+$('bFit').onclick=()=>{userMoved=false;fit()};
+$('bFocusSel').onclick=()=>{if(sel)focus(sel)};
+
+function setHud(hidden){
+ document.body.classList.toggle('hud-hidden',hidden);
+ $('bHud').classList.toggle('on',hidden);
+ $('bHud').setAttribute('aria-pressed',String(hidden));
+}
+function setLeftCollapsed(c){document.body.classList.toggle('left-collapsed',c)}
+function setSideCollapsed(c){document.body.classList.toggle('side-collapsed',c)}
+$('bHud').onclick=()=>setHud(!document.body.classList.contains('hud-hidden'));
+$('hud-show').onclick=()=>setHud(false);
+$('bCollapseLeft').onclick=()=>setLeftCollapsed(true);
+$('tab-left').onclick=()=>setLeftCollapsed(false);
+$('bCollapseSide').onclick=()=>setSideCollapsed(true);
+$('tab-side').onclick=()=>setSideCollapsed(false);
+
+const resizer=$('side-resizer'),sideEl=$('side');
+let resizingSide=false;
+resizer.addEventListener('pointerdown',e=>{
+ if(e.button!==0)return;
+ resizingSide=true;sideEl.classList.add('resizing');
+ resizer.setPointerCapture?.(e.pointerId);
+ e.preventDefault();
+});
+addEventListener('pointermove',e=>{
+ if(!resizingSide)return;
+ sideWidth=Math.max(300,Math.min(Math.floor(W*0.58),W-e.clientX-16));
+ document.documentElement.style.setProperty('--side-w',sideWidth+'px');
+});
+addEventListener('pointerup',()=>{if(resizingSide){resizingSide=false;sideEl.classList.remove('resizing')}});
+
+$('feed-toggle').onclick=()=>{
+ const w=$('feed-wrap');
+ const c=w.classList.toggle('collapsed');
+ $('feed-arrow').textContent=c?'▸':'▾';
+};
+
+addEventListener('keydown',e=>{
+ if(e.target===$('q'))return;
+ if(!e.ctrlKey&&!e.metaKey&&!e.altKey){
+  if(e.key==='h'||e.key==='H')setHud(!document.body.classList.contains('hud-hidden'));
+  if(e.key==='[')setLeftCollapsed(!document.body.classList.contains('left-collapsed'));
+  if(e.key===']')setSideCollapsed(!document.body.classList.contains('side-collapsed'));
+ }
+ if(e.key==='Escape'&&sel)resetPreview();
+});
+
+function md(src,id){
+ const dir=id.includes('/')?id.split('/').slice(0,-1).join('/'):'';
+ const res=p=>{
+  p=p.trim();if(byId[p])return p;
+  const j=(dir?dir+'/':'')+p,parts=[];
+  for(const s of j.split('/')){if(s==='..')parts.pop();else if(s!=='.')parts.push(s)}
+  const r=parts.join('/');if(byId[r])return r;
+  const b=p.split('/').pop().replace(/\.md$/i,'').toLowerCase();
+  const m=nodes.find(n=>n.id.split('/').pop().replace(/\.\w+$/,'').toLowerCase()===b);
+  return m&&m.id;
+ };
+ const inl=s=>{
+  const tok=[];
+  const hold=h=>{tok.push(h);return`\x00L${tok.length-1}\x00`};
+  s=esc(s);
+  s=s.replace(/`([^`]+)`/g,(_,c)=>{const r=res(c.replace(/&amp;/g,'&'));return hold(r?`<a data-id="${esc(r)}"><code>${c}</code></a>`:`<code>${c}</code>`)});
+  s=s.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,(_,t,l)=>{const r=res(t);return hold(r?`<a data-id="${esc(r)}">${l||t}</a>`:`<span style="color:#ff7866">${l||t}</span>`)});
+  s=s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,(_,l,u)=>{const r=res(u.replace(/&amp;/g,'&'));return hold(r?`<a data-id="${esc(r)}">${l}</a>`:/^https?:/.test(u)?`<a class="ext" href="${u}" target="_blank" rel="noopener">${l}</a>`:l)});
+  s=s.replace(/(^|[\s(])((?:[\w.-]+\/)*[\w.-]+\.(?:md|txt|py|sh|bat|html|tsv|zip))(?=[\s:),.;]|$)/g,(m,a,p)=>{const r=res(p);return r?a+hold(`<a data-id="${esc(r)}">${p}</a>`):m});
+  s=s.replace(/(^|\s)(https?:\/\/[^\s<]+)/g,(_,a,u)=>a+hold(`<a class="ext" href="${u}" target="_blank" rel="noopener">${u}</a>`));
+  s=s.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(^|\W)\*([^*\s][^*]*)\*/g,'$1<i>$2</i>');
+  return s.replace(/\x00L(\d+)\x00/g,(_,i)=>tok[+i]);
+ };
+ const isPipe=l=>/^\s*\|.*\|\s*$/.test(l);
+ const isSep=l=>/^\s*\|(?:\s*:?-{2,}:?\s*\|)+\s*$/.test(l);
+ const cells=l=>l.trim().slice(1,-1).split('|').map(c=>inl(c.trim()));
+ const lines=src.split('\n');
+ let out='',inList=false,inCode=false;
+ for(let i=0;i<lines.length;i++){
+  const l=lines[i];
+  if(/^```/.test(l)){if(inList){out+='</ul>';inList=false}out+=inCode?'</pre>':'<pre>';inCode=!inCode;continue}
+  if(inCode){out+=esc(l)+'\n';continue}
+  if(isPipe(l)&&i+1<lines.length&&isSep(lines[i+1])){
+   if(inList){out+='</ul>';inList=false}
+   out+='<table><thead><tr>'+cells(l).map(c=>`<th>${c}</th>`).join('')+'</tr></thead><tbody>';
+   i+=2;
+   while(i<lines.length&&isPipe(lines[i])){out+='<tr>'+cells(lines[i]).map(c=>`<td>${c}</td>`).join('')+'</tr>';i++}
+   i--;out+='</tbody></table>';continue;
+  }
+  const li=l.match(/^\s*[-*+]\s+(.*)/)||l.match(/^\s*\d+\.\s+(.*)/);
+  if(li){if(!inList){out+='<ul>';inList=true}out+='<li>'+inl(li[1])+'</li>';continue}
+  if(inList){out+='</ul>';inList=false}
+  const h=l.match(/^(#{1,3})\s+(.*)/);if(h){out+=`<h${h[1].length}>${inl(h[2])}</h${h[1].length}>`;continue}
+  if(/^>\s?/.test(l)){out+='<blockquote>'+inl(l.replace(/^>\s?/,''))+'</blockquote>';continue}
+  out+=l.trim()?'<div>'+inl(l)+'</div>':'<div style="height:6px"></div>';
+ }
+ return out+(inList?'</ul>':'')+(inCode?'</pre>':'');
+}
+function show(n){
+ sel=n;setSideCollapsed(false);document.body.classList.add('note-open');
+ rebuildFocusSet();updateFilterUI();updateCounts();
+ $('pcrumb').textContent=n.folder+' / '+shortLabel(n.id);
+ $('bFocusSel').hidden=false;
+ $('pt').textContent=n.id;
+ const rel=edges.filter(e=>e.k==='related'&&(e.s===n||e.t===n)&&vis(e.s)&&vis(e.t));
+ const nbNodes=[...(activeNb.get(n)||n.nb)].filter(m=>vis(m));
+ const relStr=fmtRel(n.mtime,Math.max(tMax,Date.now()/1000));
+ $('pm').innerHTML=`<span style="color:${col(n.folder)}">● ${esc(n.folder)}</span> · ${n.deg} länkar · ${(n.size/1024).toFixed(1)} kB · ${esc(fmtFull(n.mtime))}${relStr?' ('+esc(relStr)+')':''}`+((n.tags||[]).length?' · '+n.tags.map(t=>'#'+esc(t)).join(' '):'');
+ const nb=nbNodes.map(m=>`<a class="nb-chip" data-id="${esc(m.id)}"><span style="color:${col(m.folder)}">●</span>${esc(shortLabel(m.id))}</a>`).join('');
+ const why=[...new Set(rel.flatMap(e=>e.why||[]))].slice(0,8).map(w=>`<span class="why-chip">${esc(w)}</span>`).join('');
+ $('prev').innerHTML=(nb?`<div class="nb-list">${nb}</div>`:'')+(why?`<div class="why-row"><span>Relaterat:</span>${why}</div>`:'')+
+  (/\.(md|txt)$/.test(n.id)?md(n.preview,n.id):`<pre>${esc(n.preview)}</pre>`);
+ $('prev').querySelectorAll('a[data-id]').forEach(a=>a.onclick=()=>focus(byId[a.dataset.id]));
+ stats();
+}
+
+$('q').oninput=()=>{q=$('q').value.trim().toLowerCase().replace(/^#/,'');refreshSearchHits()};
+$('q').onkeydown=e=>{
+ if(e.key==='Enter'){
+  if(searchHits.length){focus(searchHits[searchIdx%searchHits.length]);searchIdx++}
+ }else if(e.key==='Escape'){$('q').value='';q='';refreshSearchHits();$('q').blur()}
+};
+$('q-clear').onclick=()=>{$('q').value='';q='';refreshSearchHits();$('q').focus()};
+
+document.querySelectorAll('#status-filters .tg').forEach(b=>{
+ b.onclick=()=>{
+  statusFilter=b.dataset.st;
+  document.querySelectorAll('#status-filters .tg').forEach(x=>x.classList.toggle('on',x===b));
+  rebuildActiveNb();
+  if(sel&&!vis(sel))resetPreview();
+  refreshSearchHits();stats();updateCounts();alpha=Math.max(alpha,.35);
+ };
+});
+$('bAllTags').onclick=()=>{showAllTags=!showAllTags;renderTagFilters()};
+$('bTagMode').onclick=()=>{
+ tagMode=tagMode==='OR'?'AND':'OR';
+ $('bTagMode').textContent=tagMode==='OR'?'ELLER':'OCH';
+ if(selTags.size){
+  rebuildActiveNb();
+  if(sel&&!vis(sel))resetPreview();
+  refreshSearchHits();stats();updateCounts();alpha=Math.max(alpha,.35);
+ }
+};
+document.querySelectorAll('#depth-filters .tg').forEach(b=>{
+ b.onclick=()=>{
+  focusDepth=Number(b.dataset.dp)||0;
+  document.querySelectorAll('#depth-filters .tg').forEach(x=>x.classList.toggle('on',x===b));
+  rebuildFocusSet();refreshSearchHits();stats();updateCounts();alpha=Math.max(alpha,.35);
+ };
+});
+$('bResetAll').onclick=()=>{
+ $('q').value='';q='';
+ off.clear();selTags.clear();statusFilter='all';focusDepth=0;focusSet=null;
+ document.querySelectorAll('#status-filters .tg').forEach(x=>x.classList.toggle('on',x.dataset.st==='all'));
+ document.querySelectorAll('#depth-filters .tg').forEach(x=>x.classList.toggle('on',x.dataset.dp==='0'));
+ stopPlay();$('ts').value=1000;tCut=Infinity;
+ renderLegend();renderTagFilters();rebuildActiveNb();tlabel();refreshSearchHits();stats();updateCounts();alpha=Math.max(alpha,.45);
+};
+
+$('bRel').onclick=()=>{showRel=!showRel;$('bRel').classList.toggle('on',showRel);$('bRel').setAttribute('aria-pressed',String(showRel));rebuildActiveNb();if(sel)show(sel);alpha=Math.max(alpha,.4)};
+$('bFold').onclick=()=>{showFold=!showFold;$('bFold').classList.toggle('on',showFold);$('bFold').setAttribute('aria-pressed',String(showFold));rebuildActiveNb();if(sel)show(sel);alpha=Math.max(alpha,.4)};
+$('bClust').onclick=()=>{showClust=!showClust;$('bClust').classList.toggle('on',showClust);$('bClust').setAttribute('aria-pressed',String(showClust))};
+
+function stopPlay(){if(playing){clearInterval(playing);playing=null;$('play').textContent='▶ Spela'}}
+function tlabel(){
+ const slider=$('ts'),v=+slider.value;
+ slider.style.setProperty('--progress',`${v/10}%`);
+ if(!nodes.length){tCut=Infinity;$('tld').innerHTML='<span class="tl-era">Tom</span>';return}
+ if(v>=1000){tCut=Infinity}else if(timeSteps.length<=1){tCut=tMax}else{
+  const idx=Math.min(timeSteps.length-1,Math.floor((v/999)*(timeSteps.length-1)));
+  tCut=timeSteps[idx];
+ }
+ rebuildActiveNb();
+ if(sel&&!vis(sel))resetPreview();
+ refreshSearchHits();updateCounts();
+ const visCount=nodes.filter(vis).length,isNow=v>=1000;
+ $('tld').innerHTML=`<span class="tl-era${isNow?' now':''}">${isNow?'Nu':'Historik'}</span><span>${esc(fmtFull(isNow?tMax:tCut))}</span><span class="tl-cnt">· ${visCount}/${nodes.length}</span>`;
+}
+$('ts').oninput=()=>{if(playing)stopPlay();tlabel();stats();alpha=Math.max(alpha,.3)};
+$('play').onclick=()=>{
+ if(playing){stopPlay();return}
+ let v=+$('ts').value>=1000?0:+$('ts').value;
+ playTicks=0;$('play').textContent='⏸ Paus';
+ playing=setInterval(()=>{
+  v=Math.min(v+6,1000);playTicks++;
+  const before=new Set(nodes.filter(vis).map(n=>n.id));
+  $('ts').value=v;tlabel();
+  nodes.filter(vis).forEach(n=>{if(!before.has(n.id))pulses[n.id]={t:performance.now(),c:'#7ec8ff'}});
+  alpha=Math.max(alpha,.3);
+  if(playTicks%6===0)stats();
+  if(v>=1000){stopPlay();stats()}
+ },40);
+};
+window.__setLiveStatus=(state,text)=>{
+ const dot=$('dot'),pill=$('live-status');
+ dot.className=state==='live'?'live':state==='reconnecting'?'reconnecting':'';
+ dot.style.background='';
+ if(pill)pill.textContent=text||'Live';
+};
+let first=true;
+function onData(d){
+ const prev=data?new Map(data.nodes.map(n=>[n.id,n.mtime])):null;
+ load(d,d.changes);
+ if(prev)for(const n of d.nodes){if(!prev.has(n.id))pulses[n.id]={t:performance.now(),c:'#4ff0c2'};else if(prev.get(n.id)!==n.mtime)pulses[n.id]={t:performance.now(),c:'#ffcb6b'}}
+ if(first){first=false;setTimeout(fit,1200)}
+}
+$('close-note').onclick=()=>resetPreview();
+onData(EMBED);
+$('feed').textContent='Fristående stjärnkarta (74 noder · återställda länkar & utökat Codex-minne).';
+draw();
+</script></body></html>
